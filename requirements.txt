@@ -22,8 +22,9 @@ django-celery-beat==2.9.0
 django_celery_results==2.6.0
 redis==7.4.0
 
-# AI
+# AI & NLP
 openai==2.30.0
+nltk==3.9.4
 
 # Static files
 whitenoise==6.12.0
