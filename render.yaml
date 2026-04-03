@@ -1,0 +1,36 @@
+databases:
+  - name: enterprise-platform-db
+    databaseName: enterprise_platform
+    user: dbuser
+    plan: free
+    region: oregon
+
+services:
+  - type: web
+    name: enterprise-platform
+    plan: free
+    region: oregon
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "daphne -b 0.0.0.0 -p $PORT enterprise_platform.asgi:application"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: enterprise-platform-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: SECURE_SSL_REDIRECT
+        value: "False"
+      - key: OPENAI_API_KEY
+        sync: false

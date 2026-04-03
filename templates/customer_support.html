@@ -1,0 +1,19 @@
+{% extends "base_chat.html" %}
+{% block title %}Customer Support{% endblock %}
+{% block primary_color %}#059669{% endblock %}
+{% block primary_light %}#d1fae5{% endblock %}
+{% block gradient %}linear-gradient(135deg,#059669,#047857){% endblock %}
+{% block nav_icon %}fa-headset{% endblock %}
+{% block nav_title %}Customer Support{% endblock %}
+{% block welcome_icon %}fa-headset{% endblock %}
+{% block welcome_title %}Customer Support{% endblock %}
+{% block welcome_desc %}I'm here to help with orders, returns, product information, account issues, and any customer service inquiries.{% endblock %}
+{% block input_placeholder %}Describe your issue or question...{% endblock %}
+{% block chat_type %}customer_support{% endblock %}
+
+{% block suggestions %}
+<button onclick="useSuggestion('Where is my order?')" class="suggestion-chip bg-green-50 text-green-700 text-xs px-4 py-2 rounded-full border border-green-200 hover:bg-green-100"><i class="fas fa-box mr-1"></i> Track Order</button>
+<button onclick="useSuggestion('How do I return an item?')" class="suggestion-chip bg-blue-50 text-blue-700 text-xs px-4 py-2 rounded-full border border-blue-200 hover:bg-blue-100"><i class="fas fa-rotate-left mr-1"></i> Returns</button>
+<button onclick="useSuggestion('I need help with my account settings')" class="suggestion-chip bg-purple-50 text-purple-700 text-xs px-4 py-2 rounded-full border border-purple-200 hover:bg-purple-100"><i class="fas fa-user-gear mr-1"></i> Account Help</button>
+<button onclick="useSuggestion('What are your payment options?')" class="suggestion-chip bg-amber-50 text-amber-700 text-xs px-4 py-2 rounded-full border border-amber-200 hover:bg-amber-100"><i class="fas fa-credit-card mr-1"></i> Payments</button>
+{% endblock %}

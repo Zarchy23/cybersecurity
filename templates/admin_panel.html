@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Enterprise Systems</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1a1f35 100%);
+            color: #eef2ff;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #6366f1;
+        }
+        
+        .navbar-brand i {
+            font-size: 2rem;
+        }
+        
+        .navbar-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .logout-btn {
+            padding: 8px 16px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .logout-btn:hover {
+            background: #4f46e5;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .header {
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #6366f1;
+        }
+        
+        .total-stats {
+            background: rgba(99, 102, 241, 0.1);
+            border: 2px solid #6366f1;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .total-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #6366f1;
+            margin: 15px 0;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #6366f1;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .systems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .system-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        
+        .system-card:hover {
+            border-color: #6366f1;
+            background: rgba(30, 41, 59, 0.8);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+        
+        .system-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+        }
+        
+        .system-header h3 {
+            color: #6366f1;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+        
+        .system-header i {
+            font-size: 1.8rem;
+            color: #6366f1;
+        }
+        
+        .system-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .system-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+        
+        .system-stat-label {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+        
+        .system-stat-value {
+            color: #6366f1;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .sessions-table {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+        
+        .sessions-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .sessions-table thead {
+            background: rgba(15, 23, 42, 0.5);
+            border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+        }
+        
+        .sessions-table th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+        
+        .sessions-table td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.2);
+        }
+        
+        .sessions-table tr:hover {
+            background: rgba(48, 61, 94, 0.5);
+        }
+        
+        .session-id {
+            color: #818cf8;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: #6366f1;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4f46e5;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #6366f1;
+            color: #6366f1;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="ri-shield-star-line"></i>
+            Enterprise Systems Admin
+        </div>
+        <div class="navbar-right">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="ri-user-2-line"></i>
+                <span>{{ user.username }} (Admin)</span>
+            </div>
+            <a href="{% url 'chatbot:logout' %}" class="logout-btn">
+                <i class="ri-logout-box-r-line"></i> Logout
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1>
+                <i class="ri-dashboard-3-line"></i>
+                Administration Dashboard
+            </h1>
+        </div>
+
+        <!-- Total Records -->
+        <div class="total-stats">
+            <div style="color: #cbd5e1; font-size: 1rem;">TOTAL RECORDS ACROSS ALL SYSTEMS</div>
+            <div class="total-value">{{ total_records }}</div>
+            <div style="color: #94a3b8;">10 Enterprise Systems • 40+ Data Models • Real-time Analytics</div>
+        </div>
+
+        <!-- All 10 Systems Overview -->
+        <h2 class="section-title">
+            <i class="ri-bar-chart-2-line"></i>
+            System Overview
+        </h2>
+        
+        <div class="systems-grid">
+            <!-- SIEM -->
+            <a href="{% url 'systems:siem' %}" class="system-card">
+                <div class="system-header">
+                    <i class="ri-shield-alert-line"></i>
+                    <h3>SIEM Security</h3>
+                </div>
+                <div class="system-stats">
+                    <div class="system-stat">
+                        <span class="system-stat-label">Security Logs</span>
+                        <span class="system-stat-value">{{ siem_logs }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Threat Alerts</span>
+                        <span class="system-stat-value">{{ siem_alerts }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Incidents</span>
+                        <span class="system-stat-value">{{ siem_incidents }}</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Hacking Lab -->
+            <a href="{% url 'systems:hacking_lab' %}" class="system-card">
+                <div class="system-header">
+                    <i class="ri-code-box-line"></i>
+                    <h3>Ethical Hacking Lab</h3>
+                </div>
+                <div class="system-stats">
+                    <div class="system-stat">
+                        <span class="system-stat-label">Labs Created</span>
+                        <span class="system-stat-value">{{ labs_count }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">CTF Teams</span>
+                        <span class="system-stat-value">{{ ctf_teams }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Submissions</span>
+                        <span class="system-stat-value">{{ lab_submissions }}</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Appointments -->
+            <a href="{% url 'systems:appointments' %}" class="system-card">
+                <div class="system-header">
+                    <i class="ri-calendar-schedule-line"></i>
+                    <h3>Appointments</h3>
+                </div>
+                <div class="system-stats">
+                    <div class="system-stat">
+                        <span class="system-stat-label">Doctors</span>
+                        <span class="system-stat-value">{{ doctors }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Patients</span>
+                        <span class="system-stat-value">{{ patients }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Appointments</span>
+                        <span class="system-stat-value">{{ appointments }}</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Inventory -->
+            <a href="{% url 'systems:inventory' %}" class="system-card">
+                <div class="system-header">
+                    <i class="ri-box-3-line"></i>
+                    <h3>Smart Inventory</h3>
+                </div>
+                <div class="system-stats">
+                    <div class="system-stat">
+                        <span class="system-stat-label">Warehouses</span>
+                        <span class="system-stat-value">{{ warehouses }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Products</span>
+                        <span class="system-stat-value">{{ products }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">IoT Sensors</span>
+                        <span class="system-stat-value">{{ iot_sensors }}</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Payments -->
+            <a href="{% url 'systems:payments' %}" class="system-card">
+                <div class="system-header">
+                    <i class="ri-wallet-2-line"></i>
+                    <h3>Digital Payments</h3>
+                </div>
+                <div class="system-stats">
+                    <div class="system-stat">
+                        <span class="system-stat-label">Wallets</span>
+                        <span class="system-stat-value">{{ wallets }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Transactions</span>
+                        <span class="system-stat-value">{{ transactions }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Fraud Alerts</span>
+                        <span class="system-stat-value">{{ fraud_alerts }}</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Training -->
+            <a href="{% url 'systems:training' %}" class="system-card">
+                <div class="system-header">
+                    <i class="ri-graduation-cap-2-line"></i>
+                    <h3>Training Institute</h3>
+                </div>
+                <div class="system-stats">
+                    <div class="system-stat">
+                        <span class="system-stat-label">Courses</span>
+                        <span class="system-stat-value">{{ courses }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Enrollments</span>
+                        <span class="system-stat-value">{{ enrollments }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Certificates</span>
+                        <span class="system-stat-value">{{ certificates }}</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Jobs -->
+            <a href="{% url 'systems:jobs' %}" class="system-card">
+                <div class="system-header">
+                    <i class="ri-briefcase-4-line"></i>
+                    <h3>Job Platform</h3>
+                </div>
+                <div class="system-stats">
+                    <div class="system-stat">
+                        <span class="system-stat-label">Companies</span>
+                        <span class="system-stat-value">{{ companies }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Job Listings</span>
+                        <span class="system-stat-value">{{ job_listings }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Applications</span>
+                        <span class="system-stat-value">{{ job_applications }}</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- PBX -->
+            <a href="{% url 'systems:pbx' %}" class="system-card">
+                <div class="system-header">
+                    <i class="ri-phone-line"></i>
+                    <h3>PBX/VoIP</h3>
+                </div>
+                <div class="system-stats">
+                    <div class="system-stat">
+                        <span class="system-stat-label">Extensions</span>
+                        <span class="system-stat-value">{{ extensions }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Call Logs</span>
+                        <span class="system-stat-value">{{ call_logs }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">IVR Menus</span>
+                        <span class="system-stat-value">{{ ivr_menus }}</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Chatbot -->
+            <a href="{% url 'chatbot:general_chat' %}" class="system-card">
+                <div class="system-header">
+                    <i class="ri-robot-2-line"></i>
+                    <h3>AI Chatbot</h3>
+                </div>
+                <div class="system-stats">
+                    <div class="system-stat">
+                        <span class="system-stat-label">Chat Sessions</span>
+                        <span class="system-stat-value">{{ total_sessions }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Messages</span>
+                        <span class="system-stat-value">{{ total_messages }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Avg Msgs/Session</span>
+                        <span class="system-stat-value">{% if total_sessions %}{{ total_messages|add:0|add:total_sessions|floatformat:1 }}{% else %}0{% endif %}</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Attendance -->
+            <a href="{% url 'systems:attendance' %}" class="system-card">
+                <div class="system-header">
+                    <i class="ri-camera-ai-line"></i>
+                    <h3>Face Recognition</h3>
+                </div>
+                <div class="system-stats">
+                    <div class="system-stat">
+                        <span class="system-stat-label">Employees</span>
+                        <span class="system-stat-value">{{ employees }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Attendance Records</span>
+                        <span class="system-stat-value">{{ attendance_records }}</span>
+                    </div>
+                    <div class="system-stat">
+                        <span class="system-stat-label">Cameras</span>
+                        <span class="system-stat-value">{{ cameras }}</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Recent Sessions -->
+        {% if recent_sessions %}
+        <h2 class="section-title">
+            <i class="ri-history-line"></i>
+            Recent Chat Sessions
+        </h2>
+        <div class="sessions-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Session ID</th>
+                        <th>User</th>
+                        <th>Type</th>
+                        <th>Last Active</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in recent_sessions %}
+                    <tr>
+                        <td><span class="session-id">{{ session.session_id }}</span></td>
+                        <td>{{ session.user.username|default:"Anonymous" }}</td>
+                        <td>{{ session.chat_type }}</td>
+                        <td>{{ session.last_active|date:"M d, Y H:i" }}</td>
+                        <td><span class="badge">Active</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{% url 'admin:index' %}" class="btn btn-primary">
+                <i class="ri-database-2-line"></i>
+                Django Admin Panel
+            </a>
+            <a href="{% url 'chatbot:dashboard' %}" class="btn btn-secondary">
+                <i class="ri-arrow-left-line"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+</body>
+</html>

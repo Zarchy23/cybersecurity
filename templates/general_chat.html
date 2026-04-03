@@ -1,0 +1,20 @@
+{% extends "base_chat.html" %}
+{% block title %}General AI Assistant{% endblock %}
+{% block primary_color %}#7c3aed{% endblock %}
+{% block primary_light %}#ede9fe{% endblock %}
+{% block gradient %}linear-gradient(135deg,#7c3aed,#6d28d9){% endblock %}
+{% block nav_icon %}fa-robot{% endblock %}
+{% block nav_title %}General AI Assistant{% endblock %}
+{% block welcome_icon %}fa-robot{% endblock %}
+{% block welcome_title %}General AI Assistant{% endblock %}
+{% block welcome_desc %}I'm your enterprise AI assistant. Ask me about technology, business strategy, coding, cybersecurity, or any topic you need help with.{% endblock %}
+{% block input_placeholder %}Ask me anything...{% endblock %}
+{% block chat_type %}general{% endblock %}
+
+{% block suggestions %}
+<button onclick="useSuggestion('What enterprise systems do you support?')" class="suggestion-chip bg-purple-50 text-purple-700 text-xs px-4 py-2 rounded-full border border-purple-200 hover:bg-purple-100"><i class="fas fa-building mr-1"></i> Enterprise Systems</button>
+<button onclick="useSuggestion('Explain SIEM and how it protects organizations')" class="suggestion-chip bg-red-50 text-red-700 text-xs px-4 py-2 rounded-full border border-red-200 hover:bg-red-100"><i class="fas fa-shield-halved mr-1"></i> About SIEM</button>
+<button onclick="useSuggestion('What is ethical hacking and why is it important?')" class="suggestion-chip bg-emerald-50 text-emerald-700 text-xs px-4 py-2 rounded-full border border-emerald-200 hover:bg-emerald-100"><i class="fas fa-flask mr-1"></i> Ethical Hacking</button>
+<button onclick="useSuggestion('Help me write a Python script for data analysis')" class="suggestion-chip bg-blue-50 text-blue-700 text-xs px-4 py-2 rounded-full border border-blue-200 hover:bg-blue-100"><i class="fas fa-code mr-1"></i> Code Help</button>
+<button onclick="useSuggestion('What are the best practices for cybersecurity?')" class="suggestion-chip bg-amber-50 text-amber-700 text-xs px-4 py-2 rounded-full border border-amber-200 hover:bg-amber-100"><i class="fas fa-lock mr-1"></i> Cybersecurity</button>
+{% endblock %}

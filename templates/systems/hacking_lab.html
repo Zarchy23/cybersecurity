@@ -1,0 +1,139 @@
+{% extends "systems/base_system.html" %}
+{% block title %}Ethical Hacking Lab{% endblock %}
+{% block nav_title %}<i class="fas fa-flask text-emerald-400 mr-1"></i> Ethical Hacking Lab{% endblock %}
+
+{% block header %}
+<div class="bg-gradient-to-r from-emerald-700 to-teal-800 text-white px-4 py-6">
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-2xl font-extrabold">Ethical Hacking Lab & CTF Platform</h1>
+        <p class="text-emerald-200 text-sm mt-1">Capture-the-flag challenges, vulnerability labs, and skill tracking</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="color"],
+textarea,
+select {
+    color: #111827 !important;
+    background-color: #ffffff !important;
+}
+
+label, h1, h2, h3, h4, h5, h6, p {
+    color: #111827 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af !important;
+}
+</style>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-emerald-500">
+        <p class="text-xs text-gray-500">Total Labs</p><p class="text-2xl font-bold">{{ total_labs }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-teal-500">
+        <p class="text-xs text-gray-500">Completions</p><p class="text-2xl font-bold">{{ total_completions }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-cyan-500">
+        <p class="text-xs text-gray-500">CTF Teams</p><p class="text-2xl font-bold">{{ teams|length }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-green-500">
+        <p class="text-xs text-gray-500">Categories</p><p class="text-2xl font-bold">{{ categories|length }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3">Difficulty Distribution</h3>
+        <canvas id="diffChart" height="120"></canvas>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3"><i class="fas fa-trophy text-yellow-500 mr-1"></i> CTF Leaderboard</h3>
+        <div class="space-y-2">
+        {% for team in teams %}
+        <div class="flex items-center justify-between p-2 rounded-lg {% if forloop.first %}bg-yellow-50{% elif forloop.counter == 2 %}bg-gray-50{% elif forloop.counter == 3 %}bg-orange-50{% endif %}">
+            <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">#{{ forloop.counter }}</span>
+                <span class="font-medium text-sm text-gray-800">{{ team.name }}</span>
+            </div>
+            <span class="font-bold text-emerald-600 text-sm">{{ team.score }} pts</span>
+        </div>
+        {% empty %}
+        <p class="text-gray-400 text-sm text-center py-4">No teams yet.</p>
+        {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Lab Challenges -->
+<h2 class="text-lg font-bold text-gray-800 mb-3">Lab Challenges</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+{% for lab in labs %}
+<div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+    <div class="p-4">
+        <div class="flex items-center justify-between mb-2">
+            <span class="badge {% if lab.difficulty == 'beginner' %}bg-green-100 text-green-700{% elif lab.difficulty == 'intermediate' %}bg-yellow-100 text-yellow-700{% elif lab.difficulty == 'advanced' %}bg-orange-100 text-orange-700{% else %}bg-red-100 text-red-700{% endif %}">{{ lab.difficulty }}</span>
+            <span class="text-sm font-bold text-emerald-600">{{ lab.points }} pts</span>
+        </div>
+        <h4 class="font-bold text-gray-800 mb-1">{{ lab.name }}</h4>
+        <p class="text-xs text-gray-500 mb-2">{{ lab.description|truncatechars:80 }}</p>
+        <div class="flex items-center gap-2 text-xs text-gray-400 mb-3">
+            <span><i class="fas fa-tag mr-1"></i>{{ lab.category }}</span>
+            <span><i class="fas fa-users mr-1"></i>{{ lab.completions }} solved</span>
+        </div>
+        {% if lab.hints %}
+        <details class="mb-3">
+            <summary class="text-xs text-blue-600 cursor-pointer hover:underline">Show Hints ({{ lab.hints|length }})</summary>
+            <ul class="mt-1 space-y-1">{% for h in lab.hints %}<li class="text-xs text-gray-500"><i class="fas fa-lightbulb text-yellow-400 mr-1"></i>{{ h }}</li>{% endfor %}</ul>
+        </details>
+        {% endif %}
+        <div class="flex gap-2">
+            <input id="flag-{{ lab.id }}" type="text" class="flex-1 border rounded-lg px-3 py-1.5 text-sm" placeholder="Enter flag...">
+            <button onclick="submitFlag('{{ lab.id }}')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-emerald-700"><i class="fas fa-flag"></i></button>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="col-span-3 text-center text-gray-400 py-8">No labs available. Run seed_data to populate.</div>
+{% endfor %}
+</div>
+
+<!-- Feature Navigation Grid -->
+<div class="bg-white rounded-xl shadow-sm border p-5 mb-6" id="feature-nav-grid">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-bold text-gray-700"><i class="fas fa-th-large mr-2 text-gray-400"></i>All Ethical Hacking Lab Features (40)</h3>
+<input type="text" id="featureSearch" placeholder="Search features..." class="border rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-300 focus:outline-none" oninput="document.querySelectorAll('#feature-nav-grid a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+<a href="/systems/hacking-lab/lab_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-gauge-high text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Lab Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Dashboard</span></div></a><a href="/systems/hacking-lab/lab_listing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-th-large text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Lab Catalog</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/lab_details/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-flask-vial text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Lab Details</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/hacking-lab/vm_console/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-desktop text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">VM Console</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/hacking-lab/lab_instances/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-layer-group text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">My Lab Instances</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/attack_simulations/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-crosshairs text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Attack Simulations</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/active_directory_lab/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-sitemap text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Active Directory Lab</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/hacking-lab/web_pentest_lab/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-globe text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Web Pentest Lab</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/hacking-lab/mobile_security_lab/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-mobile-screen text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Mobile Security Lab</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/hacking-lab/cloud_attack_lab/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-cloud text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Cloud Attack Lab</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/hacking-lab/container_escape_lab/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-box-open text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Container Escape Lab</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/hacking-lab/binary_exploitation/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-microchip text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Binary Exploitation</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/hacking-lab/wireless_attack_lab/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-wifi text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Wireless Attack Lab</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/hacking-lab/scada_ics_lab/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-industry text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">SCADA/ICS Lab</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/hacking-lab/social_engineering/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-pink-300 hover:bg-pink-50 transition"><div class="bg-pink-100 p-2 rounded-lg group-hover:bg-pink-200 transition"><i class="fas fa-masks-theater text-pink-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Social Engineering</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/red_vs_blue/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-chess text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Red vs Blue</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/hacking-lab/scoring_engine/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-yellow-300 hover:bg-yellow-50 transition"><div class="bg-yellow-100 p-2 rounded-lg group-hover:bg-yellow-200 transition"><i class="fas fa-ranking-star text-yellow-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Scoring Engine</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/hacking-lab/learning_paths/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-road text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Learning Paths</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/skill_tree/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-diagram-project text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Skill Tree</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/hacking-lab/certification_exams/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-certificate text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Certification Exams</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/challenge_hints/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-yellow-300 hover:bg-yellow-50 transition"><div class="bg-yellow-100 p-2 rounded-lg group-hover:bg-yellow-200 transition"><i class="fas fa-lightbulb text-yellow-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Challenge Hints</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/ai_hint_generator/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-wand-magic-sparkles text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">AI Hint Generator</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/hacking-lab/automated_grading/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-check-double text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Automated Grading</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/report_generator/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-file-pdf text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Report Generator</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/hacking-lab/team_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-people-group text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Team Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/discussion_forum/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-comments text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Discussion Forum</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/instructor_live/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-chalkboard-user text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Instructor Live</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/hacking-lab/activity_monitor/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-eye text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Activity Monitor</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/hacking-lab/screen_recording/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-rose-300 hover:bg-rose-50 transition"><div class="bg-rose-100 p-2 rounded-lg group-hover:bg-rose-200 transition"><i class="fas fa-video text-rose-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Screen Recording</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/plagiarism_detector/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-copy text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Plagiarism Detector</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/hacking-lab/lab_builder/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-hammer text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Lab Builder</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/hacking-lab/version_control/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition"><div class="bg-gray-100 p-2 rounded-lg group-hover:bg-gray-200 transition"><i class="fas fa-code-branch text-gray-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Version Control</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/content_scheduler/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-calendar-days text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Content Scheduler</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/isolation_enforcement/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-lock text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Isolation Enforcement</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/hacking-lab/abuse_detection/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-shield-halved text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Abuse Detection</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/hacking-lab/resource_limits/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-yellow-300 hover:bg-yellow-50 transition"><div class="bg-yellow-100 p-2 rounded-lg group-hover:bg-yellow-200 transition"><i class="fas fa-gauge-high text-yellow-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Resource Limits</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/hacking-lab/vpn_access/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-shield-halved text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">VPN Access</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/hacking-lab/snapshot_manager/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-camera text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Snapshot Manager</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/hacking-lab/anti_cheat/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-shield-virus text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Anti-Cheat System</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/hacking-lab/analytics_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-chart-bar text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Platform Analytics</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a>
+</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+const diffData = JSON.parse('{{ difficulty_counts|safe }}');
+new Chart(document.getElementById('diffChart'), {type:'doughnut', data:{labels:Object.keys(diffData), datasets:[{data:Object.values(diffData), backgroundColor:['#22c55e','#eab308','#f97316','#ef4444']}]}, options:{responsive:true, plugins:{legend:{position:'bottom'}}}});
+
+function submitFlag(labId){
+    const flag = document.getElementById('flag-'+labId).value;
+    if(!flag){showToast('Enter a flag first','error');return}
+    api('/systems/hacking-lab/api/submit/'+labId+'/',{flag:flag})
+    .then(d=>{
+        showToast(d.message, d.correct?'success':'error');
+        if(d.correct) document.getElementById('flag-'+labId).value='';
+    }).catch(()=>showToast('Error submitting flag','error'));
+}
+{% endblock %}
+

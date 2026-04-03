@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Systems Hub - Enterprise Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1a1f35 100%);
+            color: #eef2ff;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar-brand i {
+            font-size: 2rem;
+            color: #6366f1;
+        }
+        .navbar-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logout-btn,
+        .dashboard-btn {
+            padding: 8px 16px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .logout-btn:hover {
+            background: #ef4444;
+        }
+        .dashboard-btn:hover {
+            background: #4f46e5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+        }
+        .card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        .card:hover {
+            background: rgba(48, 61, 94, 0.8);
+            border-color: rgba(99, 102, 241, 0.6);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+        }
+        .card i {
+            font-size: 2.5rem;
+        }
+        .card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="ri-shield-check-line"></i>
+            CyberHub Systems
+        </div>
+        <div class="navbar-right">
+            {% if user.is_authenticated %}
+            <div class="user-info">
+                <i class="ri-user-line"></i>
+                <span>{{ user.username }}</span>
+            </div>
+            <a href="{% url 'chatbot:user_dashboard' %}" class="dashboard-btn">
+                <i class="ri-dashboard-3-line"></i> My Dashboard
+            </a>
+            <a href="{% url 'chatbot:logout' %}" class="logout-btn">
+                <i class="ri-logout-box-r-line"></i> Logout
+            </a>
+            {% else %}
+            <a href="{% url 'chatbot:login' %}" class="dashboard-btn">
+                <i class="ri-login-box-line"></i> Login
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1>Enterprise Systems Hub</h1>
+            <p>Access all integrated enterprise systems and services</p>
+        </div>
+
+        <div class="grid">
+            <!-- SIEM -->
+            <a href="/systems/siem/dashboard/" class="card">
+                <i class="ri-shield-cross-line" style="color: #6366f1;"></i>
+                <h3>SIEM</h3>
+            </a>
+
+            <!-- Hacking Lab -->
+            <a href="/systems/hacking-lab/dashboard/" class="card">
+                <i class="ri-bug-line" style="color: #10b981;"></i>
+                <h3>Hacking Lab</h3>
+            </a>
+
+            <!-- Appointments -->
+            <a href="/systems/appointments/dashboard/" class="card">
+                <i class="ri-hospital-line" style="color: #06b6d4;"></i>
+                <h3>Appointments</h3>
+            </a>
+
+            <!-- Inventory -->
+            <a href="/systems/inventory/dashboard/" class="card">
+                <i class="ri-stack-line" style="color: #f59e0b;"></i>
+                <h3>Inventory</h3>
+            </a>
+
+            <!-- Payments -->
+            <a href="/systems/payments/dashboard/" class="card">
+                <i class="ri-wallet-3-line" style="color: #f43f5e;"></i>
+                <h3>Payments</h3>
+            </a>
+
+            <!-- Training -->
+            <a href="/systems/training/dashboard/" class="card">
+                <i class="ri-graduation-cap-line" style="color: #a855f7;"></i>
+                <h3>Training</h3>
+            </a>
+
+            <!-- Jobs -->
+            <a href="/systems/jobs/dashboard/" class="card">
+                <i class="ri-user-search-line" style="color: #3b82f6;"></i>
+                <h3>Jobs</h3>
+            </a>
+
+            <!-- PBX -->
+            <a href="/systems/pbx/dashboard/" class="card">
+                <i class="ri-phone-line" style="color: #fb923c;"></i>
+                <h3>PBX</h3>
+            </a>
+
+            <!-- Chatbot -->
+            <a href="/systems/chatbot-analytics/dashboard/" class="card">
+                <i class="ri-robot-line" style="color: #ec4899;"></i>
+                <h3>Chatbot</h3>
+            </a>
+
+            <!-- Attendance -->
+            <a href="/systems/attendance/dashboard/" class="card">
+                <i class="ri-camera-line" style="color: #14b8a6;"></i>
+                <h3>Attendance</h3>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,247 @@
+{% extends "systems/base_system.html" %}
+{% block title %}SIEM Dashboard{% endblock %}
+{% block nav_title %}<i class="fas fa-shield-halved text-red-400 mr-1"></i> SIEM Dashboard{% endblock %}
+
+{% block header %}
+<div class="bg-gradient-to-r from-red-700 to-rose-800 text-white px-4 py-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-extrabold">Security Information & Event Management</h1>
+            <p class="text-red-200 text-sm mt-1">Real-time threat monitoring, log analysis, and incident response</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="document.getElementById('alert-modal').classList.add('active')" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm transition"><i class="fas fa-plus mr-1"></i> New Alert</button>
+            <button onclick="document.getElementById('incident-modal').classList.add('active')" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm transition"><i class="fas fa-flag mr-1"></i> New Incident</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="color"],
+textarea,
+select {
+    color: #111827 !important;
+    background-color: #ffffff !important;
+}
+
+label, h1, h2, h3, h4, h5, h6, p {
+    color: #111827 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af !important;
+}
+</style>
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-red-500">
+        <p class="text-xs text-gray-500">Total Logs</p>
+        <p class="text-2xl font-bold text-gray-800">{{ total_logs }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-amber-500">
+        <p class="text-xs text-gray-500">Active Alerts</p>
+        <p class="text-2xl font-bold text-gray-800">{{ total_alerts }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-purple-500">
+        <p class="text-xs text-gray-500">Open Incidents</p>
+        <p class="text-2xl font-bold text-gray-800">{{ open_incidents }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-rose-600">
+        <p class="text-xs text-gray-500">Critical Events</p>
+        <p class="text-2xl font-bold text-red-600">{{ critical_count }}</p>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3">Log Severity Distribution</h3>
+        <canvas id="severityChart" height="120"></canvas>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3">Alert Status</h3>
+        <canvas id="alertChart" height="120"></canvas>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="flex gap-4 border-b mb-4 text-sm">
+    <button onclick="showTab('logs')" class="tab-btn pb-2 tab-active text-red-600" id="t-logs">Security Logs ({{ total_logs }})</button>
+    <button onclick="showTab('alerts')" class="tab-btn pb-2 text-gray-500" id="t-alerts">Threat Alerts ({{ total_alerts }})</button>
+    <button onclick="showTab('incidents')" class="tab-btn pb-2 text-gray-500" id="t-incidents">Incidents ({{ open_incidents }})</button>
+    <button onclick="showTab('rules')" class="tab-btn pb-2 text-gray-500" id="t-rules">Detection Rules</button>
+</div>
+
+<!-- Logs Tab -->
+<div id="tab-logs" class="tab-panel">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">Severity</th><th class="px-4 py-3 text-left text-xs text-gray-500">Source</th><th class="px-4 py-3 text-left text-xs text-gray-500">Event Type</th><th class="px-4 py-3 text-left text-xs text-gray-500">Source IP</th><th class="px-4 py-3 text-left text-xs text-gray-500">Message</th><th class="px-4 py-3 text-left text-xs text-gray-500">Time</th></tr></thead>
+            <tbody>
+            {% for log in logs %}
+            <tr class="table-row border-t">
+                <td class="px-4 py-2"><span class="badge {% if log.severity == 'critical' %}bg-red-100 text-red-700{% elif log.severity == 'high' %}bg-orange-100 text-orange-700{% elif log.severity == 'medium' %}bg-yellow-100 text-yellow-700{% else %}bg-green-100 text-green-700{% endif %}">{{ log.severity }}</span></td>
+                <td class="px-4 py-2 text-gray-600">{{ log.source }}</td>
+                <td class="px-4 py-2 font-medium text-gray-800">{{ log.event_type }}</td>
+                <td class="px-4 py-2 text-gray-500 font-mono text-xs">{{ log.source_ip }}</td>
+                <td class="px-4 py-2 text-gray-500 truncate max-w-xs">{{ log.message|truncatechars:60 }}</td>
+                <td class="px-4 py-2 text-gray-400 text-xs">{{ log.timestamp|timesince }} ago</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="px-4 py-8 text-center text-gray-400">No security logs yet. Seed data to populate.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Alerts Tab -->
+<div id="tab-alerts" class="tab-panel hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {% for alert in alerts %}
+    <div class="bg-white rounded-xl shadow-sm border p-4">
+        <div class="flex items-start justify-between mb-2">
+            <h4 class="font-bold text-gray-800 text-sm">{{ alert.title }}</h4>
+            <span class="badge {% if alert.status == 'new' %}bg-red-100 text-red-700{% elif alert.status == 'investigating' %}bg-yellow-100 text-yellow-700{% else %}bg-green-100 text-green-700{% endif %}">{{ alert.status }}</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-2">{{ alert.description|truncatechars:120 }}</p>
+        <div class="flex items-center gap-3 text-xs text-gray-400">
+            <span><i class="fas fa-exclamation-triangle mr-1"></i>{{ alert.severity }}</span>
+            {% if alert.mitre_tactic %}<span><i class="fas fa-crosshairs mr-1"></i>{{ alert.mitre_tactic }}</span>{% endif %}
+            {% if alert.mitre_technique %}<span class="font-mono">{{ alert.mitre_technique }}</span>{% endif %}
+        </div>
+        <div class="mt-3 flex gap-2">
+            <button onclick="updateAlert('{{ alert.id }}', 'investigating')" class="text-xs bg-yellow-50 text-yellow-700 px-3 py-1 rounded hover:bg-yellow-100">Investigate</button>
+            <button onclick="updateAlert('{{ alert.id }}', 'resolved')" class="text-xs bg-green-50 text-green-700 px-3 py-1 rounded hover:bg-green-100">Resolve</button>
+            <button onclick="updateAlert('{{ alert.id }}', 'false_positive')" class="text-xs bg-gray-50 text-gray-600 px-3 py-1 rounded hover:bg-gray-100">False +</button>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-2 text-center text-gray-400 py-8">No alerts. The system is quiet.</div>
+    {% endfor %}
+    </div>
+</div>
+
+<!-- Incidents Tab -->
+<div id="tab-incidents" class="tab-panel hidden">
+    <div class="space-y-3">
+    {% for inc in incidents %}
+    <div class="bg-white rounded-xl shadow-sm border p-4 flex items-center justify-between">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="badge {% if inc.priority == 'p1' %}bg-red-100 text-red-700{% elif inc.priority == 'p2' %}bg-orange-100 text-orange-700{% elif inc.priority == 'p3' %}bg-yellow-100 text-yellow-700{% else %}bg-gray-100 text-gray-600{% endif %}">{{ inc.priority|upper }}</span>
+                <h4 class="font-bold text-gray-800 text-sm">{{ inc.title }}</h4>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">{{ inc.description|truncatechars:100 }}</p>
+        </div>
+        <span class="badge {% if inc.status == 'open' %}bg-red-100 text-red-700{% elif inc.status == 'in_progress' %}bg-blue-100 text-blue-700{% elif inc.status == 'contained' %}bg-yellow-100 text-yellow-700{% else %}bg-green-100 text-green-700{% endif %}">{{ inc.status }}</span>
+    </div>
+    {% empty %}
+    <div class="text-center text-gray-400 py-8">No incidents recorded.</div>
+    {% endfor %}
+    </div>
+</div>
+
+<!-- Rules Tab -->
+<div id="tab-rules" class="tab-panel hidden">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">Rule Name</th><th class="px-4 py-3 text-left text-xs text-gray-500">Type</th><th class="px-4 py-3 text-left text-xs text-gray-500">Severity</th><th class="px-4 py-3 text-left text-xs text-gray-500">Enabled</th><th class="px-4 py-3 text-left text-xs text-gray-500">Hits</th></tr></thead>
+            <tbody>
+            {% for rule in rules %}
+            <tr class="table-row border-t">
+                <td class="px-4 py-2 font-medium text-gray-800">{{ rule.name }}</td>
+                <td class="px-4 py-2"><span class="badge bg-blue-50 text-blue-700">{{ rule.rule_type }}</span></td>
+                <td class="px-4 py-2"><span class="badge {% if rule.severity == 'critical' %}bg-red-100 text-red-700{% elif rule.severity == 'high' %}bg-orange-100 text-orange-700{% else %}bg-yellow-100 text-yellow-700{% endif %}">{{ rule.severity }}</span></td>
+                <td class="px-4 py-2">{% if rule.enabled %}<i class="fas fa-check-circle text-green-500"></i>{% else %}<i class="fas fa-times-circle text-gray-400"></i>{% endif %}</td>
+                <td class="px-4 py-2 text-gray-600">{{ rule.hits }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Alert Modal -->
+<div id="alert-modal" class="modal-bg items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4">
+        <h3 class="font-bold text-lg mb-4">Create Threat Alert</h3>
+        <input id="a-title" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" placeholder="Alert title">
+        <textarea id="a-desc" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" rows="3" placeholder="Description"></textarea>
+        <select id="a-sev" class="w-full border rounded-lg px-3 py-2 text-sm mb-3"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select>
+        <input id="a-tactic" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" placeholder="MITRE Tactic (optional)">
+        <input id="a-technique" class="w-full border rounded-lg px-3 py-2 text-sm mb-4" placeholder="MITRE Technique (optional)">
+        <div class="flex gap-3">
+            <button onclick="createAlert()" class="flex-1 bg-red-600 text-white py-2 rounded-lg text-sm hover:bg-red-700">Create Alert</button>
+            <button onclick="document.getElementById('alert-modal').classList.remove('active')" class="px-4 py-2 bg-gray-200 rounded-lg text-sm">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Incident Modal -->
+<div id="incident-modal" class="modal-bg items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4">
+        <h3 class="font-bold text-lg mb-4">Create Incident</h3>
+        <input id="i-title" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" placeholder="Incident title">
+        <textarea id="i-desc" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" rows="3" placeholder="Description"></textarea>
+        <select id="i-prio" class="w-full border rounded-lg px-3 py-2 text-sm mb-4"><option value="p1">P1 - Critical</option><option value="p2">P2 - High</option><option value="p3" selected>P3 - Medium</option><option value="p4">P4 - Low</option></select>
+        <div class="flex gap-3">
+            <button onclick="createIncident()" class="flex-1 bg-purple-600 text-white py-2 rounded-lg text-sm hover:bg-purple-700">Create Incident</button>
+            <button onclick="document.getElementById('incident-modal').classList.remove('active')" class="px-4 py-2 bg-gray-200 rounded-lg text-sm">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Navigation Grid -->
+<div class="bg-white rounded-xl shadow-sm border p-5 mb-6" id="feature-nav-grid">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-bold text-gray-700"><i class="fas fa-th-large mr-2 text-gray-400"></i>All SIEM Security Features (40)</h3>
+<input type="text" id="featureSearch" placeholder="Search features..." class="border rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-300 focus:outline-none" oninput="document.querySelectorAll('#feature-nav-grid a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+<a href="/systems/siem/dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-gauge-high text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Security Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Dashboard</span></div></a><a href="/systems/siem/incidents/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-fire text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Incident Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/incident_detail/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-file-lines text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Incident Detail</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/siem/threat_intel/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-satellite-dish text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Threat Intelligence</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/ioc_lookup/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-search text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">IOC Lookup</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/log_viewer/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-terminal text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Log Viewer</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/siem/log_source_config/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-plug text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Log Source Config</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/parsing_rules/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-code text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Parsing Rules</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/detection_rules/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-shield-virus text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Detection Rules</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/ueba_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-user-secret text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">UEBA Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Dashboard</span></div></a><a href="/systems/siem/anomaly_detection/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-pink-300 hover:bg-pink-50 transition"><div class="bg-pink-100 p-2 rounded-lg group-hover:bg-pink-200 transition"><i class="fas fa-wave-square text-pink-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Anomaly Detection</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/siem/mitre_matrix/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-chess-board text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">MITRE ATT&CK Matrix</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/siem/playbook_designer/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-diagram-project text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Playbook Designer</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/automation_workflows/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-robot text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Automation Workflows</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/case_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-folder-open text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Case Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/evidence_vault/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-stone-300 hover:bg-stone-50 transition"><div class="bg-stone-100 p-2 rounded-lg group-hover:bg-stone-200 transition"><i class="fas fa-vault text-stone-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Evidence Vault</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/compliance_reports/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-file-shield text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Compliance Reports</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/siem/audit_log/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition"><div class="bg-gray-100 p-2 rounded-lg group-hover:bg-gray-200 transition"><i class="fas fa-clipboard-list text-gray-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Audit Log</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/forensic_timeline/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-rose-300 hover:bg-rose-50 transition"><div class="bg-rose-100 p-2 rounded-lg group-hover:bg-rose-200 transition"><i class="fas fa-timeline text-rose-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Forensic Timeline</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/siem/honeypot_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-jar text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Honeypot Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/siem/darkweb_monitor/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-zinc-300 hover:bg-zinc-50 transition"><div class="bg-zinc-100 p-2 rounded-lg group-hover:bg-zinc-200 transition"><i class="fas fa-user-ninja text-zinc-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Dark Web Monitor</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/siem/taxii_feeds/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-lime-300 hover:bg-lime-50 transition"><div class="bg-lime-100 p-2 rounded-lg group-hover:bg-lime-200 transition"><i class="fas fa-rss text-lime-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">STIX/TAXII Feeds</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/blacklist_manager/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-ban text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Blacklist Manager</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/threat_enrichment/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-flask text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Threat Enrichment</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/geoip_map/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-earth-americas text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">GeoIP Threat Map</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/siem/real_time_stream/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-yellow-300 hover:bg-yellow-50 transition"><div class="bg-yellow-100 p-2 rounded-lg group-hover:bg-yellow-200 transition"><i class="fas fa-bolt text-yellow-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Real-Time Stream</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/siem/scheduled_reports/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-calendar-check text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Scheduled Reports</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/backup_recovery/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-cloud-arrow-up text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Backup & Recovery</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/distributed_nodes/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-network-wired text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Distributed Nodes</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/siem/high_availability/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-arrows-rotate text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">High Availability</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/api_integration/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-plug-circle-bolt text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">API Integration</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/webhook_manager/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-arrow-up-right-from-square text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Webhook Manager</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/siem/alert_routing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-route text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Alert Routing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/notification_templates/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-pink-300 hover:bg-pink-50 transition"><div class="bg-pink-100 p-2 rounded-lg group-hover:bg-pink-200 transition"><i class="fas fa-envelope-open-text text-pink-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Notification Templates</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/role_based_access/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-user-lock text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Role-Based Access</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/data_deduplication/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-clone text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Data Deduplication</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/log_compression/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition"><div class="bg-gray-100 p-2 rounded-lg group-hover:bg-gray-200 transition"><i class="fas fa-file-zipper text-gray-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Log Compression</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/siem/ntp_sync/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-clock-rotate-left text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">NTP Sync Status</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/siem/health_monitor/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-heart-pulse text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Health Monitor</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/siem/onboarding_wizard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-hat-wizard text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Onboarding Wizard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a>
+</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+const sevData = JSON.parse('{{ severity_counts|safe }}');
+const alertData = JSON.parse('{{ alert_status_counts|safe }}');
+
+new Chart(document.getElementById('severityChart'), {type:'doughnut', data:{labels:Object.keys(sevData), datasets:[{data:Object.values(sevData), backgroundColor:['#22c55e','#eab308','#f97316','#ef4444']}]}, options:{responsive:true, plugins:{legend:{position:'bottom'}}}});
+new Chart(document.getElementById('alertChart'), {type:'bar', data:{labels:Object.keys(alertData), datasets:[{label:'Count', data:Object.values(alertData), backgroundColor:['#ef4444','#f59e0b','#22c55e','#94a3b8']}]}, options:{responsive:true, plugins:{legend:{display:false}}}});
+
+function showTab(name){
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('tab-active','text-red-600');b.classList.add('text-gray-500')});
+    document.getElementById('tab-'+name).classList.remove('hidden');
+    document.getElementById('t-'+name).classList.add('tab-active','text-red-600');
+    document.getElementById('t-'+name).classList.remove('text-gray-500');
+}
+function createAlert(){
+    api('/systems/siem/api/alert/create/',{title:document.getElementById('a-title').value,description:document.getElementById('a-desc').value,severity:document.getElementById('a-sev').value,mitre_tactic:document.getElementById('a-tactic').value,mitre_technique:document.getElementById('a-technique').value})
+    .then(d=>{showToast('Alert created!');document.getElementById('alert-modal').classList.remove('active');setTimeout(()=>location.reload(),1000)});
+}
+function updateAlert(id,status){
+    api('/systems/siem/api/alert/'+id+'/update/',{status:status})
+    .then(d=>{showToast('Alert updated to '+d.status);setTimeout(()=>location.reload(),800)});
+}
+function createIncident(){
+    api('/systems/siem/api/incident/create/',{title:document.getElementById('i-title').value,description:document.getElementById('i-desc').value,priority:document.getElementById('i-prio').value})
+    .then(d=>{showToast('Incident created!');document.getElementById('incident-modal').classList.remove('active');setTimeout(()=>location.reload(),1000)});
+}
+{% endblock %}
+

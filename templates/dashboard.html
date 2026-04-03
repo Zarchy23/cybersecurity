@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Systems Platform — {{ total_systems }} Production-Grade Systems</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .card{transition:all .3s ease}.card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.12)}
+        .hero-bg{background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#334155 100%)}
+        .pulse{animation:pulse 2s infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+        .slide-up{opacity:0;transform:translateY(20px);transition:all .5s ease}.slide-up.visible{opacity:1;transform:translateY(0)}
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow-y:auto}
+        .modal-overlay.active{display:flex}
+        .tech-chip{font-size:.65rem;padding:2px 8px;border-radius:9999px;white-space:nowrap}
+        .page-link{transition:all .15s ease}.page-link:hover{transform:translateX(2px)}
+        .type-D{background:#dbeafe;color:#1e40af}.type-T{background:#dcfce7;color:#166534}
+        .type-F{background:#f3e8ff;color:#6b21a8}.type-M{background:#ffedd5;color:#9a3412}
+        .type-A{background:#e0e7ff;color:#3730a3}.type-V{background:#ccfbf1;color:#115e59}
+        .feat-grid{max-height:300px;overflow-y:auto;scrollbar-width:thin}
+        .feat-grid::-webkit-scrollbar{width:4px}.feat-grid::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+<!-- Hero -->
+<header class="hero-bg text-white">
+    <nav class="container mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-microchip text-2xl text-cyan-400"></i>
+            <span class="text-lg font-bold tracking-wide">Enterprise Platform</span>
+        </div>
+        <div class="hidden md:flex items-center gap-6 text-sm">
+            <a href="/" class="text-white hover:text-cyan-300 transition">Dashboard</a>
+            <a href="/enterprise/" class="text-gray-300 hover:text-cyan-300 transition">Systems Explorer</a>
+            <a href="/general/" class="text-gray-300 hover:text-cyan-300 transition">AI Chat</a>
+            <a href="/system-development/" class="text-gray-300 hover:text-cyan-300 transition">Dev Hub</a>
+            <a href="/admin/" class="text-gray-300 hover:text-cyan-300 transition">Admin</a>
+        </div>
+        <button onclick="document.getElementById('mobileNav').classList.toggle('hidden')" class="md:hidden text-gray-300"><i class="fas fa-bars text-xl"></i></button>
+    </nav>
+    <div id="mobileNav" class="hidden md:hidden container mx-auto px-4 pb-3 flex flex-wrap gap-2 text-sm">
+        <a href="/" class="bg-white/10 px-3 py-1 rounded">Dashboard</a>
+        <a href="/enterprise/" class="bg-white/10 px-3 py-1 rounded">Explorer</a>
+        <a href="/general/" class="bg-white/10 px-3 py-1 rounded">AI Chat</a>
+        <a href="/admin/" class="bg-white/10 px-3 py-1 rounded">Admin</a>
+    </div>
+    <div class="container mx-auto px-4 pt-6 pb-16 text-center">
+        <div class="inline-flex items-center gap-2 bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 px-4 py-1.5 rounded-full text-sm mb-6">
+            <span class="w-2 h-2 bg-green-400 rounded-full pulse"></span>
+            All {{ total_systems }} Systems Online
+        </div>
+        <h1 class="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">Enterprise Systems Platform</h1>
+        <p class="text-lg text-gray-300 max-w-3xl mx-auto mb-10">
+            {{ total_features }} production-grade features across {{ total_systems }} enterprise systems —
+            {{ total_templates }} interactive pages with AI-powered consulting and real-time analytics.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4 md:gap-6">
+            <div class="bg-white/10 backdrop-blur px-6 py-3 rounded-xl text-center min-w-[120px]">
+                <p class="text-3xl font-bold text-cyan-300">{{ total_systems }}</p>
+                <p class="text-xs text-gray-400 mt-1">Systems</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur px-6 py-3 rounded-xl text-center min-w-[120px]">
+                <p class="text-3xl font-bold text-emerald-300">{{ total_features }}</p>
+                <p class="text-xs text-gray-400 mt-1">Features</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur px-6 py-3 rounded-xl text-center min-w-[120px]">
+                <p class="text-3xl font-bold text-amber-300">{{ total_templates }}</p>
+                <p class="text-xs text-gray-400 mt-1">Pages Built</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur px-6 py-3 rounded-xl text-center min-w-[120px]">
+                <p class="text-3xl font-bold text-pink-300">5</p>
+                <p class="text-xs text-gray-400 mt-1">AI Chats</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur px-6 py-3 rounded-xl text-center min-w-[120px]">
+                <p class="text-3xl font-bold text-violet-300">REST + WS</p>
+                <p class="text-xs text-gray-400 mt-1">Protocols</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Quick-access bar -->
+<section class="bg-white shadow-md border-b sticky top-0 z-30">
+    <div class="container mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-2 text-sm">
+        <span class="text-gray-400 font-medium mr-1 hidden sm:inline">Quick Launch:</span>
+        <a href="/general/" class="inline-flex items-center gap-1.5 bg-purple-50 text-purple-700 px-3 py-1.5 rounded-lg hover:bg-purple-100 transition"><i class="fas fa-robot"></i> <span class="hidden sm:inline">General</span> Chat</a>
+        <a href="/customer-support/" class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition"><i class="fas fa-headset"></i> <span class="hidden sm:inline">Customer</span> Support</a>
+        <a href="/student-helpdesk/" class="inline-flex items-center gap-1.5 bg-green-50 text-green-700 px-3 py-1.5 rounded-lg hover:bg-green-100 transition"><i class="fas fa-graduation-cap"></i> <span class="hidden sm:inline">Student</span> Helpdesk</a>
+        <a href="/it-troubleshooting/" class="inline-flex items-center gap-1.5 bg-orange-50 text-orange-700 px-3 py-1.5 rounded-lg hover:bg-orange-100 transition"><i class="fas fa-wrench"></i> IT Support</a>
+        <a href="/system-development/" class="inline-flex items-center gap-1.5 bg-pink-50 text-pink-700 px-3 py-1.5 rounded-lg hover:bg-pink-100 transition"><i class="fas fa-code"></i> Dev Hub</a>
+        <a href="/enterprise/" class="inline-flex items-center gap-1.5 bg-cyan-50 text-cyan-700 px-3 py-1.5 rounded-lg hover:bg-cyan-100 transition"><i class="fas fa-building"></i> Explorer</a>
+    </div>
+</section>
+
+<!-- Systems Grid -->
+<main class="container mx-auto px-4 py-10">
+    <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold mb-2">All Enterprise Systems</h2>
+        <p class="text-gray-500">{{ total_templates }} interactive pages across {{ total_systems }} systems. Click any card to explore features and launch pages.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {% for sys in systems %}
+        <div class="card bg-white rounded-2xl shadow-lg overflow-hidden slide-up" data-idx="{{ forloop.counter0 }}">
+            <!-- Card header -->
+            <div class="bg-gradient-to-r {{ sys.gradient }} p-5 text-white relative">
+                <div class="flex items-start justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                            <i class="fas {{ sys.icon }} text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg leading-tight">{{ sys.name }}</h3>
+                            <span class="text-xs opacity-80">{{ sys.category }}</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="bg-white/20 text-xs font-bold px-2 py-1 rounded-full block mb-1">{{ sys.feature_count }} features</span>
+                        <span class="bg-white/10 text-[10px] font-medium px-2 py-0.5 rounded-full">{{ sys.page_count }} pages</span>
+                    </div>
+                </div>
+                <p class="text-sm mt-3 opacity-90 leading-snug line-clamp-2">{{ sys.description }}</p>
+            </div>
+            <!-- Card body -->
+            <div class="p-5">
+                <!-- Quick page links (first 6 pages) -->
+                <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Feature Pages</h4>
+                <div class="space-y-1 mb-4">
+                    {% for page in sys.pages|slice:":6" %}
+                    <a href="{{ page.url }}" class="page-link flex items-center gap-2 text-sm text-gray-600 hover:text-{{ page.color }}-700 py-0.5">
+                        <i class="fas {{ page.icon }} text-{{ page.color }}-500 w-4 text-xs"></i>
+                        <span class="flex-1 truncate">{{ page.title }}</span>
+                        <span class="type-{{ page.type_code }} text-[9px] px-1.5 py-0.5 rounded-full font-medium">{{ page.type }}</span>
+                    </a>
+                    {% endfor %}
+                    {% if sys.page_count > 6 %}
+                    <button onclick="openModal('{{ sys.key }}')" class="text-xs text-blue-600 hover:text-blue-800 pl-6 font-medium">
+                        + {{ sys.page_count|add:"-6" }} more pages →
+                    </button>
+                    {% endif %}
+                </div>
+                <!-- Tech chips -->
+                <div class="flex flex-wrap gap-1 mb-4">
+                    {% for tk, tv in sys.tech_stack.items %}
+                    <span class="tech-chip bg-gray-100 text-gray-500">{{ tv|truncatechars:25 }}</span>
+                    {% endfor %}
+                </div>
+                <!-- CTA -->
+                <div class="flex items-center justify-between pt-3 border-t">
+                    <span class="text-xs text-gray-400"><i class="far fa-clock mr-1"></i>{{ sys.duration }}</span>
+                    <div class="flex gap-2">
+                        <a href="{{ sys.url }}" class="bg-gradient-to-r {{ sys.gradient }} text-white text-sm px-4 py-1.5 rounded-lg hover:opacity-90 transition">
+                            Open <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                        </a>
+                        <button onclick="openModal('{{ sys.key }}')" class="bg-gray-100 text-gray-600 text-sm px-3 py-1.5 rounded-lg hover:bg-gray-200 transition" title="All Pages">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</main>
+
+<!-- Detail Modals -->
+{% for sys in systems %}
+<div id="modal-{{ sys.key }}" class="modal-overlay items-start justify-center pt-8 pb-10 px-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full mx-auto overflow-hidden">
+        <!-- Modal header -->
+        <div class="bg-gradient-to-r {{ sys.gradient }} p-6 text-white flex items-start justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center">
+                    <i class="fas {{ sys.icon }} text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold">{{ sys.name }}</h2>
+                    <p class="text-sm opacity-80">{{ sys.category }} · {{ sys.feature_count }} Features · {{ sys.page_count }} Pages · {{ sys.duration }}</p>
+                </div>
+            </div>
+            <button onclick="closeModal('{{ sys.key }}')" class="text-white/70 hover:text-white text-2xl leading-none">&times;</button>
+        </div>
+        <!-- Modal tabs -->
+        <div class="border-b bg-gray-50 flex gap-1 px-6 text-sm">
+            <button onclick="showModalTab('{{ sys.key }}','pages')" class="modal-tab-{{ sys.key }} py-2.5 px-4 border-b-2 border-blue-600 text-blue-700 font-semibold" data-tab="pages"><i class="fas fa-th-large mr-1"></i>All Pages ({{ sys.page_count }})</button>
+            <button onclick="showModalTab('{{ sys.key }}','features')" class="modal-tab-{{ sys.key }} py-2.5 px-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="features"><i class="fas fa-list mr-1"></i>Features</button>
+            <button onclick="showModalTab('{{ sys.key }}','tech')" class="modal-tab-{{ sys.key }} py-2.5 px-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="tech"><i class="fas fa-microchip mr-1"></i>Tech</button>
+            <button onclick="showModalTab('{{ sys.key }}','roadmap')" class="modal-tab-{{ sys.key }} py-2.5 px-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="roadmap"><i class="fas fa-road mr-1"></i>Roadmap</button>
+        </div>
+        <!-- Modal body -->
+        <div class="p-6 max-h-[70vh] overflow-y-auto">
+            <!-- TAB: All Pages -->
+            <div id="mp-{{ sys.key }}-pages" class="modal-panel-{{ sys.key }}">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">All {{ sys.page_count }} Interactive Pages</h3>
+                    <input type="text" placeholder="Search pages..." class="border rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-300 focus:outline-none" oninput="filterModalPages(this,'{{ sys.key }}')">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" id="pages-grid-{{ sys.key }}">
+                    {% for page in sys.pages %}
+                    <a href="{{ page.url }}" class="modal-page-item flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-{{ page.color }}-300 hover:bg-{{ page.color }}-50 transition group">
+                        <div class="bg-{{ page.color }}-100 p-2 rounded-lg group-hover:bg-{{ page.color }}-200 transition flex-shrink-0">
+                            <i class="fas {{ page.icon }} text-{{ page.color }}-600 text-sm"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-gray-800 truncate">{{ page.title }}</p>
+                            <span class="type-{{ page.type_code }} text-[9px] px-1.5 py-0.5 rounded-full font-medium">{{ page.type }}</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-300 group-hover:text-{{ page.color }}-500 text-xs transition"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- TAB: Features -->
+            <div id="mp-{{ sys.key }}-features" class="modal-panel-{{ sys.key }} hidden">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">All {{ sys.feature_count }} Features</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1">
+                    {% for feat in sys.features %}
+                    <div class="flex items-start gap-2 text-sm text-gray-600 py-1.5 border-b border-gray-50">
+                        <span class="text-green-500 font-bold text-xs mt-0.5 w-5 text-right flex-shrink-0">{{ forloop.counter }}.</span>
+                        <span>{{ feat }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- TAB: Tech -->
+            <div id="mp-{{ sys.key }}-tech" class="modal-panel-{{ sys.key }} hidden">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">Technology Stack</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {% for tk, tv in sys.tech_stack.items %}
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <span class="text-xs font-semibold text-gray-400 uppercase">{{ tk }}</span>
+                        <p class="text-sm text-gray-700 mt-1">{{ tv }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if sys.architecture %}
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-purple-50 rounded-lg p-4">
+                        <h4 class="text-sm font-semibold text-purple-700 mb-2">Components</h4>
+                        {% for comp in sys.architecture.components %}
+                        <p class="text-xs text-purple-600 flex items-start gap-2 mb-1"><i class="fas fa-cube mt-0.5"></i>{{ comp }}</p>
+                        {% endfor %}
+                    </div>
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h4 class="text-sm font-semibold text-blue-700 mb-2">Data Flow</h4>
+                        {% for flow in sys.architecture.data_flow %}
+                        <p class="text-xs text-blue-600 flex items-start gap-2 mb-1"><i class="fas fa-arrow-right mt-0.5"></i>{{ flow }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <!-- TAB: Roadmap -->
+            <div id="mp-{{ sys.key }}-roadmap" class="modal-panel-{{ sys.key }} hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">Implementation Roadmap</h3>
+                    <span class="text-xs font-medium bg-amber-100 text-amber-700 px-3 py-1 rounded-full">{{ sys.duration }}</span>
+                </div>
+                {% for phase in sys.phases %}
+                <div class="bg-white rounded-lg border mb-3 overflow-hidden">
+                    <div class="bg-gradient-to-r {{ sys.gradient }} px-4 py-2 text-white flex justify-between text-sm">
+                        <span class="font-bold">{{ phase.phase }}</span>
+                        <span class="text-xs opacity-80">{{ phase.duration }}</span>
+                    </div>
+                    <div class="p-3 grid grid-cols-1 md:grid-cols-2 gap-1">
+                        {% for d in phase.deliverables %}
+                        <p class="text-xs text-gray-600 flex items-start gap-2"><i class="fas fa-check text-green-400 mt-0.5"></i>{{ d }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div class="bg-indigo-50 rounded-lg p-3">
+                        <h4 class="text-xs font-semibold text-indigo-500 uppercase mb-1">Skills</h4>
+                        <div class="flex flex-wrap gap-1">{% for skill in sys.skills %}<span class="bg-indigo-100 text-indigo-700 text-[10px] px-2 py-0.5 rounded-full">{{ skill }}</span>{% endfor %}</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-lg p-3">
+                        <h4 class="text-xs font-semibold text-emerald-500 uppercase mb-1">Business Value</h4>
+                        <p class="text-xs text-emerald-700">{{ sys.business_value }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal footer -->
+        <div class="bg-gray-50 px-6 py-3 flex items-center justify-between border-t">
+            <div class="flex gap-2">
+                <a href="{{ sys.url }}" class="text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-arrow-right mr-1"></i>Open Dashboard</a>
+                <a href="/enterprise/?system={{ sys.key }}" class="text-sm text-blue-600 hover:underline py-2 px-2">Systems Explorer</a>
+            </div>
+            <button onclick="closeModal('{{ sys.key }}')" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm hover:bg-gray-300 transition">Close</button>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Footer -->
+<footer class="bg-slate-900 text-white py-10 mt-8">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+            <div>
+                <div class="flex items-center gap-2 mb-3"><i class="fas fa-microchip text-cyan-400"></i><span class="font-bold">Enterprise Platform</span></div>
+                <p class="text-gray-400 text-sm">{{ total_features }} features, {{ total_templates }} interactive pages across {{ total_systems }} enterprise systems.</p>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-3 text-gray-300">AI Interfaces</h4>
+                <ul class="space-y-1 text-sm text-gray-400">
+                    <li><a href="/general/" class="hover:text-cyan-300 transition">General AI Assistant</a></li>
+                    <li><a href="/customer-support/" class="hover:text-cyan-300 transition">Customer Support</a></li>
+                    <li><a href="/student-helpdesk/" class="hover:text-cyan-300 transition">Student Helpdesk</a></li>
+                    <li><a href="/it-troubleshooting/" class="hover:text-cyan-300 transition">IT Troubleshooting</a></li>
+                    <li><a href="/system-development/" class="hover:text-cyan-300 transition">System Dev Hub</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-3 text-gray-300">Top Systems</h4>
+                <ul class="space-y-1 text-sm text-gray-400">
+                    {% for sys in systems|slice:":5" %}
+                    <li><a href="{{ sys.url }}" class="hover:text-cyan-300 transition">{{ sys.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-3 text-gray-300">Platform</h4>
+                <ul class="space-y-1 text-sm text-gray-400">
+                    <li><a href="/enterprise/" class="hover:text-cyan-300 transition">Systems Explorer</a></li>
+                    <li><a href="/admin/" class="hover:text-cyan-300 transition">Django Admin</a></li>
+                    <li><a href="/dashboard/" class="hover:text-cyan-300 transition">User Dashboard</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 pt-4 text-center text-xs text-gray-500">
+            &copy; 2026 Enterprise Systems Platform &mdash; {{ total_templates }} pages · {{ total_features }} features · {{ total_systems }} systems &mdash; Django, Channels, REST Framework &amp; OpenAI
+        </div>
+    </div>
+</footer>
+
+<script>
+function openModal(key){document.getElementById('modal-'+key).classList.add('active');document.body.style.overflow='hidden'}
+function closeModal(key){document.getElementById('modal-'+key).classList.remove('active');document.body.style.overflow=''}
+function showModalTab(key,tab){
+    document.querySelectorAll('.modal-panel-'+key).forEach(p=>p.classList.add('hidden'));
+    document.querySelectorAll('.modal-tab-'+key).forEach(b=>{b.classList.remove('border-blue-600','text-blue-700','font-semibold');b.classList.add('border-transparent','text-gray-500')});
+    document.getElementById('mp-'+key+'-'+tab).classList.remove('hidden');
+    const btn=document.querySelector('.modal-tab-'+key+'[data-tab="'+tab+'"]');
+    if(btn){btn.classList.add('border-blue-600','text-blue-700','font-semibold');btn.classList.remove('border-transparent','text-gray-500')}
+}
+function filterModalPages(el,key){
+    const v=el.value.toLowerCase();
+    document.querySelectorAll('#pages-grid-'+key+' .modal-page-item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(v)?'':'none'});
+}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m){m.classList.remove('active');document.body.style.overflow=''}})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-overlay.active').forEach(m=>{m.classList.remove('active');document.body.style.overflow=''})}});
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),e.target.dataset.idx*80)}})},{threshold:.1});
+document.querySelectorAll('.slide-up').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>

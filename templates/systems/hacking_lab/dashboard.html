@@ -1,0 +1,431 @@
+{%  extends "systems/base_system.html" %}
+
+{% block title %}Ethical Hacking Lab Dashboard - Enterprise Platform{% endblock %}
+{% block sidebar_icon %}ri-flask-line{% endblock %}
+{% block sidebar_color %}text-emerald-400{% endblock %}
+{% block sidebar_title %}Ethical Hacking Lab{% endblock %}
+{% block sidebar_subtitle %}  Cybersecurity Training Platform{% endblock %}
+
+{% block header_title %}Ethical Hacking Lab{% endblock %}
+{% block header_title_color %}text-emerald-400{% endblock %}
+{% block header_subtitle %}Cybersecurity Training Platform{% endblock %}
+
+{% block sidebar_nav %}
+            <!-- Dashboard Link -->
+            <a href="/systems/hacking-lab/" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 nav-link transition group">
+                <i class="ri-dashboard-line group-hover:text-purple-400 transition"></i>
+                <span>Dashboard</span>
+                <span class="ml-auto text-xs bg-purple-600 px-2 py-1 rounded">Main</span>
+            </a>
+            
+            <!-- Separator -->
+            <div class="my-2 border-t border-gray-700"></div>
+            
+            <!-- Features Section -->
+            <div class="text-xs uppercase text-gray-500 font-semibold px-3 py-2">Features</div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/abuse-detection/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Abuse Detection</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/active-directory-lab/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Active Directory Lab</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/activity-monitor/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Activity Monitor</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/ai-hint-generator/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Ai Hint Generator</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/analytics-dashboard/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Analytics Dashboard</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/anti-cheat/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Anti Cheat</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/attack-simulations/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Attack Simulations</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/automated-grading/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Automated Grading</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/binary-exploitation/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Binary Exploitation</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/certification-exams/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Certification Exams</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/challenge-hints/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Challenge Hints</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/cloud-attack-lab/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Cloud Attack Lab</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/container-escape-lab/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Container Escape Lab</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/content-scheduler/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Content Scheduler</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/discussion-forum/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Discussion Forum</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/instructor-live/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Instructor Live</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/isolation-enforcement/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Isolation Enforcement</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/lab-builder/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Lab Builder</span>
+                </a>
+                <a href="/systems/hacking-lab/lab-dashboard/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Lab Dashboard</span>
+                </a>
+                <a href="/systems/hacking-lab/lab-details/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Lab Details</span>
+                </a>
+                <a href="/systems/hacking-lab/lab-instances/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Lab Instances</span>
+                </a>
+                <a href="/systems/hacking-lab/lab-listing/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Lab Listing</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/learning-paths/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Learning Paths</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/mobile-security-lab/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Mobile Security Lab</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/plagiarism-detector/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Plagiarism Detector</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/red-vs-blue/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Red Vs Blue</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/report-generator/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Report Generator</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/resource-limits/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Resource Limits</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/scada-ics-lab/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Scada Ics Lab</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/scoring-engine/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Scoring Engine</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/screen-recording/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Screen Recording</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/skill-tree/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Skill Tree</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/snapshot-manager/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Snapshot Manager</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/social-engineering/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Social Engineering</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/team-management/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Team Management</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/version-control/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Version Control</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/vm-console/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Vm Console</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/vpn-access/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Vpn Access</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/web-pentest-lab/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Web Pentest Lab</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/hacking-lab/wireless-attack-lab/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Wireless Attack Lab</span>
+                </a>
+            </div>
+
+{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-emerald-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">Beginner Labs</p>
+                <p class="text-3xl font-bold mt-2">{{ beginner_count }}</p>
+            </div>
+            <i class="ri-graduation-cap-line text-3xl text-emerald-500"></i>
+        </div>
+        <div class="mt-4 text-sm text-emerald-400">Easy</div>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-cyan-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">Intermediate</p>
+                <p class="text-3xl font-bold mt-2">{{ intermediate_count }}</p>
+            </div>
+            <i class="ri-shield-line text-3xl text-cyan-500"></i>
+        </div>
+        <div class="mt-4 text-sm text-cyan-400">Medium</div>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-orange-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">Advanced Labs</p>
+                <p class="text-3xl font-bold mt-2">{{ advanced_count }}</p>
+            </div>
+            <i class="ri-sword-line text-3xl text-orange-500"></i>
+        </div>
+        <div class="mt-4 text-sm text-orange-400">Hard</div>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-red-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">Total Labs</p>
+                <p class="text-3xl font-bold mt-2">{{ total_count }}</p>
+            </div>
+            <i class="ri-fire-line text-3xl text-red-500"></i>
+        </div>
+        <div class="mt-4 text-sm text-red-400">All Levels</div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+    <div class="bg-gray-800 rounded-lg p-4">
+        <h3 class="text-lg font-bold mb-4">Activity Trends (Last 7 Days)</h3>
+        <canvas id="trendChart" height="120"></canvas>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4">
+        <h3 class="text-lg font-bold mb-4">Distribution</h3>
+        <canvas id="distributionChart" height="120"></canvas>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<div class="bg-gray-800 rounded-lg p-4">
+    <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold">Recent Activity</h3>
+        <button onclick="showToast('Feature coming soon')" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-sm transition">
+            <i class="ri-download-cloud-line mr-2"></i>Export
+        </button>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="border-b border-gray-700">
+                <tr class="text-left text-gray-400">
+                    <th class="pb-3">Type</th>
+                    <th class="pb-3">Description</th>
+                    <th class="pb-3">Status</th>
+                    <th class="pb-3">Time</th>
+                    <th class="pb-3">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="border-b border-gray-800 hover:bg-gray-700/50 transition">
+                    <td class="py-3"><span class="bg-red-500 text-xs px-2 py-1 rounded">ALERT</span></td>
+                    <td>Critical Event Detected</td>
+                    <td><span class="text-yellow-400">Investigating</span></td>
+                    <td>2 min ago</td>
+                    <td><a href="#" class="text-purple-400 hover:text-purple-300">View →</a></td>
+                </tr>
+                <tr class="border-b border-gray-800 hover:bg-gray-700/50 transition">
+                    <td class="py-3"><span class="bg-orange-500 text-xs px-2 py-1 rounded">WARNING</span></td>
+                    <td>Unusual Activity</td>
+                    <td><span class="text-blue-400">Monitoring</span></td>
+                    <td>15 min ago</td>
+                    <td><a href="#" class="text-purple-400 hover:text-purple-300">View →</a></td>
+                </tr>
+                <tr class="border-b border-gray-800 hover:bg-gray-700/50 transition">
+                    <td class="py-3"><span class="bg-yellow-500 text-xs px-2 py-1 rounded">INFO</span></td>
+                    <td>System Update Completed</td>
+                    <td><span class="text-green-400">Resolved</span></td>
+                    <td>1 hour ago</td>
+                    <td><a href="#" class="text-purple-400 hover:text-purple-300">View →</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Parse submission data
+    const trendLabels = {{ trend_labels|safe }};
+    const trendAttempts = {{ trend_attempts|safe }};
+    const trendSolved = {{ trend_solved|safe }};
+    const distributionLabels = {{ distribution_labels|safe }};
+    const distributionData = {{ distribution_data|safe }};
+    
+    // Trend Chart
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: trendLabels,
+            datasets: [{
+                label: 'Submissions',
+                data: trendAttempts,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'Solved',
+                data: trendSolved,
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af' } } },
+            scales: { 
+                y: { ticks: { color: '#9ca3af' } },
+                x: { ticks: { color: '#9ca3af' } }
+            }
+        }
+    });
+    
+    // Distribution Chart
+    const distCtx = document.getElementById('distributionChart').getContext('2d');
+    new Chart(distCtx, {
+        type: 'doughnut',
+        data: {
+            labels: distributionLabels,
+            datasets: [{
+                data: distributionData,
+                backgroundColor: ['#10b981', '#06b6d4', '#f97316', '#ef4444'],
+                borderColor: '#1f2937'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af' } } }
+        }
+    });
+</script>
+{% endblock %}
+
+

@@ -1,0 +1,260 @@
+{% extends "systems/base_system.html" %}
+{% block title %}Face Recognition Attendance{% endblock %}
+{% block nav_title %}<i class="fas fa-face-smile text-slate-400 mr-1"></i> Face Recognition Attendance{% endblock %}
+
+{% block header %}
+<div class="bg-gradient-to-r from-slate-700 to-gray-900 text-white px-4 py-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-extrabold">Face Recognition Attendance System</h1>
+            <p class="text-slate-300 text-sm mt-1">Biometric check-in/out, camera feeds, overtime tracking, department analytics</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="document.getElementById('checkin-modal').classList.add('active')" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg text-sm transition"><i class="fas fa-sign-in-alt mr-1"></i> Check In</button>
+            <button onclick="document.getElementById('checkout-modal').classList.add('active')" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg text-sm transition"><i class="fas fa-sign-out-alt mr-1"></i> Check Out</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="color"],
+textarea,
+select {
+    color: #111827 !important;
+    background-color: #ffffff !important;
+}
+
+label, h1, h2, h3, h4, h5, h6, p {
+    color: #111827 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af !important;
+}
+</style>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-green-500">
+        <p class="text-xs text-gray-500">Present Today</p><p class="text-2xl font-bold text-green-600">{{ present_today }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-red-500">
+        <p class="text-xs text-gray-500">Absent Today</p><p class="text-2xl font-bold text-red-600">{{ absent_today }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-yellow-500">
+        <p class="text-xs text-gray-500">Late Today</p><p class="text-2xl font-bold text-yellow-600">{{ late_today }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-blue-500">
+        <p class="text-xs text-gray-500">Total Employees</p><p class="text-2xl font-bold">{{ total_employees }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3">Department Distribution</h3>
+        <canvas id="deptChart" height="120"></canvas>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3"><i class="fas fa-video text-blue-500 mr-1"></i> Cameras</h3>
+        <div class="space-y-2">
+        {% for cam in cameras %}
+        <div class="flex items-center justify-between p-2 rounded-lg bg-gray-50">
+            <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full {% if cam.is_online %}bg-green-500{% else %}bg-red-500{% endif %}"></div>
+                <div>
+                    <p class="text-xs font-medium text-gray-700">{{ cam.name }}</p>
+                    <p class="text-xs text-gray-400">{{ cam.location }} · {{ cam.camera_type }}</p>
+                </div>
+            </div>
+            <span class="text-xs {% if cam.is_online %}text-green-500{% else %}text-red-500{% endif %}">{% if cam.is_online %}Online{% else %}Offline{% endif %}</span>
+        </div>
+        {% empty %}<p class="text-gray-400 text-sm text-center py-4">No cameras.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3"><i class="fas fa-shield-halved text-purple-500 mr-1"></i> System Status</h3>
+        <div class="space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600">Enrolled Faces</span>
+                <span class="font-bold text-gray-800">{{ enrolled_count }}/{{ total_employees }}</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:{% widthratio enrolled_count total_employees 100 %}%"></div></div>
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600">Cameras Online</span>
+                <span class="font-bold text-gray-800">{{ cameras_online }}/{{ cameras|length }}</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:{% widthratio cameras_online cameras|length 100 %}%"></div></div>
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600">Attendance Rate</span>
+                <span class="font-bold {% if present_today > absent_today %}text-green-600{% else %}text-red-600{% endif %}">{% widthratio present_today total_employees 100 %}%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="flex gap-4 border-b mb-4 text-sm">
+    <button onclick="showTab('today')" class="tab-btn pb-2 tab-active text-slate-700" id="t-today">Today's Records</button>
+    <button onclick="showTab('employees')" class="tab-btn pb-2 text-gray-500" id="t-employees">Employees ({{ total_employees }})</button>
+    <button onclick="showTab('history')" class="tab-btn pb-2 text-gray-500" id="t-history">History</button>
+</div>
+
+<div id="tab-today" class="tab-panel">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">Employee</th><th class="px-4 py-3 text-left text-xs text-gray-500">Department</th><th class="px-4 py-3 text-left text-xs text-gray-500">Check In</th><th class="px-4 py-3 text-left text-xs text-gray-500">Check Out</th><th class="px-4 py-3 text-left text-xs text-gray-500">Status</th><th class="px-4 py-3 text-left text-xs text-gray-500">Confidence</th><th class="px-4 py-3 text-left text-xs text-gray-500">Overtime</th></tr></thead>
+            <tbody>
+            {% for r in today_records %}
+            <tr class="table-row border-t">
+                <td class="px-4 py-2 font-medium">{{ r.employee.name }}</td>
+                <td class="px-4 py-2 text-gray-600">{{ r.employee.department }}</td>
+                <td class="px-4 py-2 text-gray-600">{% if r.check_in %}{{ r.check_in|time:"H:i" }}{% else %}—{% endif %}</td>
+                <td class="px-4 py-2 text-gray-600">{% if r.check_out %}{{ r.check_out|time:"H:i" }}{% else %}—{% endif %}</td>
+                <td class="px-4 py-2"><span class="badge {% if r.status == 'present' %}bg-green-100 text-green-700{% elif r.status == 'late' %}bg-yellow-100 text-yellow-700{% elif r.status == 'absent' %}bg-red-100 text-red-700{% elif r.status == 'leave' %}bg-blue-100 text-blue-700{% else %}bg-gray-100 text-gray-600{% endif %}">{{ r.status }}</span></td>
+                <td class="px-4 py-2"><div class="flex items-center gap-1"><div class="w-12 bg-gray-200 rounded-full h-1.5"><div class="bg-purple-500 h-1.5 rounded-full" style="width:{{ r.confidence_score|floatformat:0 }}%"></div></div><span class="text-xs">{{ r.confidence_score|floatformat:0 }}%</span></div></td>
+                <td class="px-4 py-2 text-gray-600">{% if r.overtime_hours > 0 %}<span class="text-blue-600 font-medium">+{{ r.overtime_hours }}h</span>{% else %}—{% endif %}</td>
+            </tr>
+            {% empty %}<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">No records for today. Use Check In to start.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-employees" class="tab-panel hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for emp in employees %}
+    <div class="bg-white rounded-xl shadow-sm border p-4 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 {% if emp.is_enrolled %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %}">
+            <i class="fas fa-user text-lg"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+            <h4 class="font-bold text-sm text-gray-800 truncate">{{ emp.name }}</h4>
+            <p class="text-xs text-gray-500">{{ emp.employee_id }} · {{ emp.department }}</p>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs text-gray-400">{{ emp.position }} · {{ emp.shift }}</span>
+                {% if emp.is_enrolled %}<span class="text-xs text-green-500"><i class="fas fa-check-circle"></i> Enrolled</span>{% else %}<span class="text-xs text-red-500"><i class="fas fa-times-circle"></i> Not Enrolled</span>{% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}<div class="col-span-3 text-center text-gray-400 py-8">No employees registered.</div>{% endfor %}
+    </div>
+</div>
+
+<div id="tab-history" class="tab-panel hidden">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">Employee</th><th class="px-4 py-3 text-left text-xs text-gray-500">Date</th><th class="px-4 py-3 text-left text-xs text-gray-500">Check In</th><th class="px-4 py-3 text-left text-xs text-gray-500">Check Out</th><th class="px-4 py-3 text-left text-xs text-gray-500">Status</th><th class="px-4 py-3 text-left text-xs text-gray-500">OT</th></tr></thead>
+            <tbody>
+            {% for r in recent_records %}
+            <tr class="table-row border-t">
+                <td class="px-4 py-2 font-medium">{{ r.employee.name }}</td>
+                <td class="px-4 py-2 text-gray-600">{{ r.date }}</td>
+                <td class="px-4 py-2 text-gray-600">{% if r.check_in %}{{ r.check_in|time:"H:i" }}{% else %}—{% endif %}</td>
+                <td class="px-4 py-2 text-gray-600">{% if r.check_out %}{{ r.check_out|time:"H:i" }}{% else %}—{% endif %}</td>
+                <td class="px-4 py-2"><span class="badge {% if r.status == 'present' %}bg-green-100 text-green-700{% elif r.status == 'late' %}bg-yellow-100 text-yellow-700{% elif r.status == 'absent' %}bg-red-100 text-red-700{% else %}bg-gray-100 text-gray-600{% endif %}">{{ r.status }}</span></td>
+                <td class="px-4 py-2 text-gray-500">{% if r.overtime_hours > 0 %}+{{ r.overtime_hours }}h{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Check In Modal -->
+<div id="checkin-modal" class="modal-bg items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4">
+        <h3 class="font-bold text-lg mb-4"><i class="fas fa-camera text-green-600 mr-2"></i>Face Recognition Check-In</h3>
+        <div class="bg-gray-900 rounded-xl h-48 flex items-center justify-center mb-4">
+            <div class="text-center text-gray-400"><i class="fas fa-video text-4xl mb-2"></i><p class="text-sm">Camera Feed Simulation</p></div>
+        </div>
+        <select id="ci-emp" class="w-full border rounded-lg px-3 py-2 text-sm mb-3">{% for e in employees %}<option value="{{ e.employee_id }}">{{ e.employee_id }} — {{ e.name }}</option>{% endfor %}</select>
+        <select id="ci-cam" class="w-full border rounded-lg px-3 py-2 text-sm mb-4">{% for c in cameras %}<option value="{{ c.name }}">{{ c.name }} ({{ c.location }})</option>{% endfor %}</select>
+        <div class="flex gap-3">
+            <button onclick="doCheckIn()" class="flex-1 bg-green-600 text-white py-2 rounded-lg text-sm hover:bg-green-700"><i class="fas fa-sign-in-alt mr-1"></i> Check In</button>
+            <button onclick="document.getElementById('checkin-modal').classList.remove('active')" class="px-4 py-2 bg-gray-200 rounded-lg text-sm">Cancel</button>
+        </div>
+        <div id="ci-result" class="mt-3 hidden p-3 rounded-lg text-sm"></div>
+    </div>
+</div>
+
+<!-- Check Out Modal -->
+<div id="checkout-modal" class="modal-bg items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4">
+        <h3 class="font-bold text-lg mb-4"><i class="fas fa-camera text-red-600 mr-2"></i>Face Recognition Check-Out</h3>
+        <div class="bg-gray-900 rounded-xl h-48 flex items-center justify-center mb-4">
+            <div class="text-center text-gray-400"><i class="fas fa-video text-4xl mb-2"></i><p class="text-sm">Camera Feed Simulation</p></div>
+        </div>
+        <select id="co-emp" class="w-full border rounded-lg px-3 py-2 text-sm mb-4">{% for e in employees %}<option value="{{ e.employee_id }}">{{ e.employee_id }} — {{ e.name }}</option>{% endfor %}</select>
+        <div class="flex gap-3">
+            <button onclick="doCheckOut()" class="flex-1 bg-red-600 text-white py-2 rounded-lg text-sm hover:bg-red-700"><i class="fas fa-sign-out-alt mr-1"></i> Check Out</button>
+            <button onclick="document.getElementById('checkout-modal').classList.remove('active')" class="px-4 py-2 bg-gray-200 rounded-lg text-sm">Cancel</button>
+        </div>
+        <div id="co-result" class="mt-3 hidden p-3 rounded-lg text-sm"></div>
+    </div>
+</div>
+
+<!-- Feature Navigation Grid -->
+<div class="bg-white rounded-xl shadow-sm border p-5 mb-6" id="feature-nav-grid">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-bold text-gray-700"><i class="fas fa-th-large mr-2 text-gray-400"></i>All Face Recognition Attendance Features (31)</h3>
+<input type="text" id="featureSearch" placeholder="Search features..." class="border rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-300 focus:outline-none" oninput="document.querySelectorAll('#feature-nav-grid a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+<a href="/systems/attendance/attendance_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-gauge-high text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Attendance Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Dashboard</span></div></a><a href="/systems/attendance/camera_feed/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-video text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Camera Feed</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/attendance/face_enrollment/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-user-plus text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Face Enrollment</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/attendance_log/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-clipboard-list text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Attendance Log</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/attendance/employee_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-users text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Employee Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/attendance/reports_attendance/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-chart-bar text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Attendance Reports</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/attendance/geofencing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-map-location-dot text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Geofencing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/shift_rules/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-clock text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Shift Rules</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/overtime_calc/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-calculator text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Overtime Calculator</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/attendance/liveness_detection/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-eye text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Liveness Detection</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/attendance/mask_detection/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-head-side-mask text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Mask Detection</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/attendance/duplicate_prevention/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-clone text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Duplicate Prevention</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/attendance/payroll_export/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-file-export text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Payroll Export</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/hr_integration/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-plug text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">HR Integration</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/mobile_checkin/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-mobile-screen text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Mobile Check-in</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/predictive_absenteeism/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-chart-line text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Predictive Absenteeism</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/attendance/thermal_camera/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-temperature-high text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Thermal Camera</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/attendance/visitor_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-id-badge text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Visitor Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/attendance/blacklist_watchlist/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-ban text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Blacklist/Watchlist</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/attendance/multi_camera_sync/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-camera-rotate text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Multi-Camera Sync</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/attendance/confidence_threshold/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-sliders text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Confidence Threshold</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/audit_log_faces/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition"><div class="bg-gray-100 p-2 rounded-lg group-hover:bg-gray-200 transition"><i class="fas fa-scroll text-gray-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Audit Log</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/attendance/edge_inference/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-microchip text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Edge Inference</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/attendance/depth_sensing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-cube text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Depth Sensing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/attendance/federated_learning/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-network-wired text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Federated Learning</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/attendance/anomaly_detection_attendance/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-triangle-exclamation text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Anomaly Detection</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/attendance/gdpr_face_data/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-file-shield text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">GDPR Face Data</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/encryption_biometric/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-lock text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Biometric Encryption</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/model_training/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-brain text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Model Training</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/low_light_optimization/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-sun text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Low-Light Optimization</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/attendance/api_face_recognition/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-code text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Face API</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a>
+</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+const deptData = JSON.parse('{{ dept_data|safe }}');
+new Chart(document.getElementById('deptChart'), {type:'doughnut', data:{labels:deptData.map(d=>d.department), datasets:[{data:deptData.map(d=>d.count), backgroundColor:['#3b82f6','#ef4444','#22c55e','#f59e0b','#8b5cf6','#06b6d4']}]}, options:{responsive:true, plugins:{legend:{position:'bottom'}}}});
+
+function showTab(name){
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('tab-active','text-slate-700');b.classList.add('text-gray-500')});
+    document.getElementById('tab-'+name).classList.remove('hidden');
+    document.getElementById('t-'+name).classList.add('tab-active','text-slate-700');
+    document.getElementById('t-'+name).classList.remove('text-gray-500');
+}
+function doCheckIn(){
+    const el = document.getElementById('ci-result');
+    el.classList.remove('hidden');
+    el.className = 'mt-3 p-3 rounded-lg text-sm bg-blue-50 text-blue-700';
+    el.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Scanning face...';
+    setTimeout(()=>{
+        api('/systems/attendance/api/check-in/',{employee_id:document.getElementById('ci-emp').value,camera_id:document.getElementById('ci-cam').value})
+        .then(d=>{
+            el.className = 'mt-3 p-3 rounded-lg text-sm bg-green-50 text-green-700';
+            el.innerHTML = '<i class="fas fa-check-circle mr-1"></i> '+d.employee+' checked in ('+d.status+') — Confidence: '+(d.confidence*100).toFixed(0)+'%';
+            setTimeout(()=>location.reload(),2000);
+        }).catch(()=>{el.className='mt-3 p-3 rounded-lg text-sm bg-red-50 text-red-700';el.innerHTML='<i class="fas fa-times-circle mr-1"></i> Check-in failed'});
+    }, 1500);
+}
+function doCheckOut(){
+    const el = document.getElementById('co-result');
+    el.classList.remove('hidden');
+    el.className = 'mt-3 p-3 rounded-lg text-sm bg-blue-50 text-blue-700';
+    el.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Scanning face...';
+    setTimeout(()=>{
+        api('/systems/attendance/api/check-out/',{employee_id:document.getElementById('co-emp').value})
+        .then(d=>{
+            if(d.error){el.className='mt-3 p-3 rounded-lg text-sm bg-red-50 text-red-700';el.innerHTML='<i class="fas fa-times-circle mr-1"></i> '+d.error;return}
+            el.className = 'mt-3 p-3 rounded-lg text-sm bg-green-50 text-green-700';
+            el.innerHTML = '<i class="fas fa-check-circle mr-1"></i> '+d.employee+' checked out — Overtime: '+d.overtime+'h';
+            setTimeout(()=>location.reload(),2000);
+        }).catch(()=>{el.className='mt-3 p-3 rounded-lg text-sm bg-red-50 text-red-700';el.innerHTML='<i class="fas fa-times-circle mr-1"></i> Check-out failed'});
+    }, 1500);
+}
+{% endblock %}
+

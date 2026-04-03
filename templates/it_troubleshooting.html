@@ -1,0 +1,20 @@
+{% extends "base_chat.html" %}
+{% block title %}IT Troubleshooting{% endblock %}
+{% block primary_color %}#ea580c{% endblock %}
+{% block primary_light %}#fff7ed{% endblock %}
+{% block gradient %}linear-gradient(135deg,#ea580c,#dc2626){% endblock %}
+{% block nav_icon %}fa-wrench{% endblock %}
+{% block nav_title %}IT Troubleshooting{% endblock %}
+{% block welcome_icon %}fa-wrench{% endblock %}
+{% block welcome_title %}IT Troubleshooting Assistant{% endblock %}
+{% block welcome_desc %}I'll help you diagnose and resolve technical issues systematically. Provide error messages, software versions, and steps you've tried for best results.{% endblock %}
+{% block input_placeholder %}Describe your technical issue in detail...{% endblock %}
+{% block chat_type %}it{% endblock %}
+
+{% block suggestions %}
+<button onclick="useSuggestion('My internet connection keeps dropping')" class="suggestion-chip bg-orange-50 text-orange-700 text-xs px-4 py-2 rounded-full border border-orange-200 hover:bg-orange-100"><i class="fas fa-wifi mr-1"></i> Internet Issues</button>
+<button onclick="useSuggestion('Software is crashing with an error message')" class="suggestion-chip bg-red-50 text-red-700 text-xs px-4 py-2 rounded-full border border-red-200 hover:bg-red-100"><i class="fas fa-bug mr-1"></i> Software Crash</button>
+<button onclick="useSuggestion('I cannot log into my account')" class="suggestion-chip bg-blue-50 text-blue-700 text-xs px-4 py-2 rounded-full border border-blue-200 hover:bg-blue-100"><i class="fas fa-lock mr-1"></i> Login Issues</button>
+<button onclick="useSuggestion('My computer is running very slow')" class="suggestion-chip bg-yellow-50 text-yellow-700 text-xs px-4 py-2 rounded-full border border-yellow-200 hover:bg-yellow-100"><i class="fas fa-gauge-simple mr-1"></i> Slow Performance</button>
+<button onclick="useSuggestion('Printer is not responding')" class="suggestion-chip bg-gray-50 text-gray-700 text-xs px-4 py-2 rounded-full border border-gray-200 hover:bg-gray-100"><i class="fas fa-print mr-1"></i> Printer</button>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "systems/base_system.html" %}
+{% load static %}
+
+{% block title %}{{ title }} - Incident{% endblock %}
+
+{% block content %}
+<style>
+    input, textarea, select {
+        background-color: #ffffff !important;
+        color: #111827 !important;
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.375rem;
+        font-size: 1rem;
+    }
+    input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+    }
+    option { background-color: #ffffff; color: #111827; }
+</style>
+<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md mx-auto bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-2xl font-bold mb-6 text-gray-800">{{ title }}</h2>
+        
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="mt-2 text-sm text-red-600">
+                            {% for error in field.errors %}<p>{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <div class="flex gap-4 pt-4">
+                <button type="submit" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded">
+                    Save
+                </button>
+                <a href="{% url 'systems:siem' %}" class="flex-1 bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="color"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 2px solid #d1d5db !important;
+        border-radius: 0.375rem;
+        background-color: #ffffff !important;
+        color: #111827 !important;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    
+    input[type="color"] {
+        width: 100%;
+        height: 50px;
+        padding: 0.25rem;
+        cursor: pointer;
+    }
+    
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: none;
+        border-color: #a855f7 !important;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1), 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+</style>
+</style>
+{% endblock %}

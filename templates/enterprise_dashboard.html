@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Systems Explorer — {{ total_templates }} Pages · {{ total_features }} Features</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .sidebar-link{transition:all .15s ease}.sidebar-link:hover,.sidebar-link.active{background:rgba(255,255,255,.12)}
+        .feat-num{min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;border-radius:50%;flex-shrink:0}
+        .tab-btn{transition:all .2s}.tab-btn.active{border-color:currentColor;font-weight:600}
+        .type-D{background:#dbeafe;color:#1e40af}.type-T{background:#dcfce7;color:#166534}
+        .type-F{background:#f3e8ff;color:#6b21a8}.type-M{background:#ffedd5;color:#9a3412}
+        .type-A{background:#e0e7ff;color:#3730a3}.type-V{background:#ccfbf1;color:#115e59}
+        .page-card{transition:all .15s ease}.page-card:hover{transform:translateX(2px);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+        body{overflow-x:hidden}
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+<!-- Top Nav -->
+<nav class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2 hover:text-cyan-300 transition">
+            <i class="fas fa-microchip text-cyan-400"></i>
+            <span class="font-bold text-sm">Enterprise Platform</span>
+        </a>
+        <div class="hidden md:flex items-center gap-4 text-sm">
+            <a href="/" class="text-gray-300 hover:text-white transition">Dashboard</a>
+            <span class="text-cyan-400 font-semibold">Systems Explorer</span>
+            <a href="/general/" class="text-gray-300 hover:text-white transition">AI Chat</a>
+            <a href="/system-development/" class="text-gray-300 hover:text-white transition">Dev Hub</a>
+            <a href="/admin/" class="text-gray-300 hover:text-white transition">Admin</a>
+        </div>
+        <button onclick="document.querySelector('aside').classList.toggle('hidden');document.querySelector('aside').classList.toggle('lg:block')" class="lg:hidden text-gray-300"><i class="fas fa-bars"></i></button>
+    </div>
+</nav>
+
+<div class="flex flex-1">
+    <!-- Sidebar -->
+    <aside class="w-72 bg-slate-800 text-white flex-shrink-0 overflow-y-auto hidden lg:block" style="max-height:calc(100vh - 52px);position:sticky;top:52px">
+        <div class="p-4 border-b border-slate-700">
+            <h2 class="font-bold text-sm text-gray-300 uppercase tracking-wider">{{ total_systems }} Systems · {{ total_templates }} Pages</h2>
+        </div>
+        {% for sys in systems %}
+        <a href="/enterprise/?system={{ sys.key }}" class="sidebar-link flex items-center gap-3 px-4 py-3 border-b border-slate-700/50 {% if selected_system.key == sys.key %}active bg-white/10{% endif %}">
+            <div class="w-9 h-9 bg-gradient-to-br {{ sys.gradient }} rounded-lg flex items-center justify-center flex-shrink-0">
+                <i class="fas {{ sys.icon }} text-white text-sm"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate">{{ sys.name }}</p>
+                <p class="text-xs text-gray-400">{{ sys.feature_count }} features · {{ sys.page_count }} pages</p>
+            </div>
+        </a>
+        {% endfor %}
+        <!-- Sidebar quick links -->
+        <div class="p-4 border-t border-slate-700">
+            <p class="text-xs text-gray-500 uppercase font-semibold mb-2">AI Interfaces</p>
+            <a href="/general/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-cyan-300 py-1 transition"><i class="fas fa-robot w-4"></i>General Chat</a>
+            <a href="/customer-support/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-cyan-300 py-1 transition"><i class="fas fa-headset w-4"></i>Customer Support</a>
+            <a href="/student-helpdesk/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-cyan-300 py-1 transition"><i class="fas fa-graduation-cap w-4"></i>Student Helpdesk</a>
+            <a href="/it-troubleshooting/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-cyan-300 py-1 transition"><i class="fas fa-wrench w-4"></i>IT Troubleshooting</a>
+            <a href="/system-development/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-cyan-300 py-1 transition"><i class="fas fa-code w-4"></i>Dev Hub</a>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 overflow-y-auto">
+        {% if selected_system %}
+        {% with s=selected_system %}
+        <!-- System header -->
+        <div class="bg-gradient-to-r {{ s.gradient }} text-white px-8 py-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="flex items-center gap-2 text-sm mb-2 opacity-80">
+                    <a href="/enterprise/" class="hover:underline">All Systems</a>
+                    <i class="fas fa-chevron-right text-xs"></i>
+                    <span>{{ s.category }}</span>
+                </div>
+                <div class="flex items-start gap-5">
+                    <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center flex-shrink-0">
+                        <i class="fas {{ s.icon }} text-3xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-extrabold mb-1">{{ s.name }}</h1>
+                        <p class="text-white/80 max-w-2xl">{{ s.description }}</p>
+                        <div class="flex flex-wrap gap-3 mt-4">
+                            <a href="{{ s.url }}" class="bg-white text-gray-800 text-xs font-bold px-4 py-1.5 rounded-full hover:bg-gray-100 transition"><i class="fas fa-external-link-alt mr-1"></i>Open Dashboard</a>
+                            <span class="bg-white/20 text-xs font-bold px-3 py-1 rounded-full"><i class="fas fa-list mr-1"></i>{{ s.feature_count }} Features</span>
+                            <span class="bg-white/20 text-xs font-bold px-3 py-1 rounded-full"><i class="fas fa-th-large mr-1"></i>{{ s.page_count }} Pages</span>
+                            <span class="bg-white/20 text-xs font-bold px-3 py-1 rounded-full"><i class="far fa-clock mr-1"></i>{{ s.duration }}</span>
+                            <span class="bg-white/20 text-xs font-bold px-3 py-1 rounded-full"><i class="fas fa-signal mr-1"></i>{{ s.complexity }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white border-b sticky top-[52px] z-30">
+            <div class="max-w-5xl mx-auto px-8 flex gap-4 text-sm overflow-x-auto">
+                <button onclick="showTab('pages')" class="tab-btn py-3 border-b-2 text-gray-600 hover:text-gray-900 active" id="tab-pages">
+                    <i class="fas fa-th-large mr-1"></i> Pages ({{ s.page_count }})
+                </button>
+                <button onclick="showTab('features')" class="tab-btn py-3 border-b-2 border-transparent text-gray-600 hover:text-gray-900" id="tab-features">
+                    <i class="fas fa-list-check mr-1"></i> Features ({{ s.feature_count }})
+                </button>
+                <button onclick="showTab('tech')" class="tab-btn py-3 border-b-2 border-transparent text-gray-600 hover:text-gray-900" id="tab-tech">
+                    <i class="fas fa-microchip mr-1"></i> Tech Stack
+                </button>
+                <button onclick="showTab('arch')" class="tab-btn py-3 border-b-2 border-transparent text-gray-600 hover:text-gray-900" id="tab-arch">
+                    <i class="fas fa-diagram-project mr-1"></i> Architecture
+                </button>
+                <button onclick="showTab('roadmap')" class="tab-btn py-3 border-b-2 border-transparent text-gray-600 hover:text-gray-900" id="tab-roadmap">
+                    <i class="fas fa-road mr-1"></i> Roadmap
+                </button>
+                <button onclick="showTab('skills')" class="tab-btn py-3 border-b-2 border-transparent text-gray-600 hover:text-gray-900" id="tab-skills">
+                    <i class="fas fa-user-gear mr-1"></i> Skills
+                </button>
+            </div>
+        </div>
+
+        <div class="max-w-5xl mx-auto px-8 py-8">
+            <!-- TAB: Pages (NEW — primary tab) -->
+            <div id="panel-pages" class="tab-panel">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-800">All {{ s.page_count }} Interactive Pages</h2>
+                    <div class="flex gap-2">
+                        <input type="text" id="pageSearch" placeholder="Search pages..." class="border rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-300 focus:outline-none" oninput="filterPages()">
+                        <select id="typeFilter" onchange="filterPages()" class="border rounded-lg px-2 py-1.5 text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none">
+                            <option value="">All Types</option>
+                            <option value="D">Dashboard</option>
+                            <option value="T">Management</option>
+                            <option value="F">Configuration</option>
+                            <option value="M">Monitoring</option>
+                            <option value="A">Analytics</option>
+                            <option value="V">Detail</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Type legend -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="type-D text-[10px] px-2 py-0.5 rounded-full font-medium">Dashboard</span>
+                    <span class="type-T text-[10px] px-2 py-0.5 rounded-full font-medium">Management</span>
+                    <span class="type-F text-[10px] px-2 py-0.5 rounded-full font-medium">Configuration</span>
+                    <span class="type-M text-[10px] px-2 py-0.5 rounded-full font-medium">Monitoring</span>
+                    <span class="type-A text-[10px] px-2 py-0.5 rounded-full font-medium">Analytics</span>
+                    <span class="type-V text-[10px] px-2 py-0.5 rounded-full font-medium">Detail</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="pagesGrid">
+                    {% for page in s.pages %}
+                    <a href="{{ page.url }}" class="page-card page-item flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200 hover:border-{{ page.color }}-300 hover:bg-{{ page.color }}-50 transition group" data-type="{{ page.type_code }}">
+                        <div class="bg-{{ page.color }}-100 p-2.5 rounded-lg group-hover:bg-{{ page.color }}-200 transition flex-shrink-0">
+                            <i class="fas {{ page.icon }} text-{{ page.color }}-600"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-gray-800 truncate">{{ page.title }}</p>
+                            <span class="type-{{ page.type_code }} text-[9px] px-1.5 py-0.5 rounded-full font-medium">{{ page.type }}</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-gray-300 group-hover:text-{{ page.color }}-500 text-xs transition"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- TAB: Features -->
+            <div id="panel-features" class="tab-panel hidden">
+                <div class="mb-4 flex items-center justify-between">
+                    <h2 class="text-xl font-bold text-gray-800">Complete Feature List</h2>
+                    <span class="text-sm text-gray-400">{{ s.feature_count }} production-grade features</span>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    {% for feat in s.features %}
+                    <div class="flex items-start gap-3 px-5 py-3 {% if not forloop.last %}border-b border-gray-100{% endif %} hover:bg-gray-50 transition">
+                        <span class="feat-num bg-gradient-to-br {{ s.gradient }} text-white mt-0.5">{{ forloop.counter }}</span>
+                        <span class="text-sm text-gray-700 leading-relaxed">{{ feat }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- TAB: Tech Stack -->
+            <div id="panel-tech" class="tab-panel hidden">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Technology Stack</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for tk, tv in s.tech_stack.items %}
+                    <div class="bg-white rounded-xl shadow-sm border p-5 hover:shadow-md transition">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-8 h-8 bg-gradient-to-br {{ s.gradient }} rounded-lg flex items-center justify-center">
+                                <i class="fas fa-cog text-white text-xs"></i>
+                            </div>
+                            <h3 class="font-semibold text-gray-700 capitalize">{{ tk|cut:"_" }}</h3>
+                        </div>
+                        <p class="text-sm text-gray-600">{{ tv }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- TAB: Architecture -->
+            <div id="panel-arch" class="tab-panel hidden">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">System Architecture</h2>
+                {% if s.architecture %}
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2"><i class="fas fa-cubes text-purple-500"></i> Components</h3>
+                        <div class="space-y-2">
+                            {% for comp in s.architecture.components %}
+                            <div class="flex items-start gap-3 text-sm">
+                                <div class="w-6 h-6 bg-purple-100 text-purple-600 rounded flex items-center justify-center flex-shrink-0 text-xs font-bold">{{ forloop.counter }}</div>
+                                <span class="text-gray-600">{{ comp }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2"><i class="fas fa-arrows-spin text-blue-500"></i> Data Flow</h3>
+                        <div class="space-y-3">
+                            {% for flow in s.architecture.data_flow %}
+                            <div class="flex items-start gap-3 text-sm">
+                                <div class="w-6 h-6 bg-blue-100 text-blue-600 rounded flex items-center justify-center flex-shrink-0 text-xs font-bold">{{ forloop.counter }}</div>
+                                <span class="text-gray-600">{{ flow }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5">
+                    <h3 class="font-bold text-blue-800 mb-1"><i class="fas fa-expand mr-1"></i> Scalability Strategy</h3>
+                    <p class="text-sm text-blue-700">{{ s.architecture.scalability }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- TAB: Roadmap -->
+            <div id="panel-roadmap" class="tab-panel hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-800">Implementation Roadmap</h2>
+                    <span class="text-sm font-medium bg-amber-100 text-amber-700 px-3 py-1 rounded-full">Total: {{ s.duration }}</span>
+                </div>
+                <div class="space-y-4">
+                    {% for phase in s.phases %}
+                    <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                        <div class="bg-gradient-to-r {{ s.gradient }} px-5 py-3 text-white flex items-center justify-between">
+                            <h3 class="font-bold text-sm">{{ phase.phase }}</h3>
+                            <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full">{{ phase.duration }}</span>
+                        </div>
+                        <div class="p-5">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                {% for d in phase.deliverables %}
+                                <div class="flex items-start gap-2 text-sm text-gray-600">
+                                    <i class="fas fa-check-circle text-green-500 mt-0.5 flex-shrink-0"></i>
+                                    <span>{{ d }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- TAB: Skills & Value -->
+            <div id="panel-skills" class="tab-panel hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-user-gear mr-2 text-indigo-500"></i>Required Skills</h2>
+                        <div class="flex flex-wrap gap-2">
+                            {% for skill in s.skills %}
+                            <span class="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-lg text-sm font-medium">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-chart-line mr-2 text-emerald-500"></i>Business Value</h2>
+                        <p class="text-gray-600 leading-relaxed">{{ s.business_value }}</p>
+                        <div class="mt-4 grid grid-cols-3 gap-3">
+                            <div class="bg-emerald-50 rounded-lg p-3 text-center">
+                                <p class="text-2xl font-bold text-emerald-600">{{ s.feature_count }}</p>
+                                <p class="text-xs text-emerald-500">Features</p>
+                            </div>
+                            <div class="bg-blue-50 rounded-lg p-3 text-center">
+                                <p class="text-2xl font-bold text-blue-600">{{ s.page_count }}</p>
+                                <p class="text-xs text-blue-500">Pages</p>
+                            </div>
+                            <div class="bg-amber-50 rounded-lg p-3 text-center">
+                                <p class="text-2xl font-bold text-amber-600">{{ s.phases|length }}</p>
+                                <p class="text-xs text-amber-500">Phases</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+
+        {% else %}
+        <!-- =================== ALL SYSTEMS OVERVIEW =================== -->
+        <div class="px-8 py-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-extrabold text-gray-800 mb-2">Enterprise Systems Explorer</h1>
+                    <p class="text-gray-500">Browse all {{ total_systems }} systems with {{ total_templates }} interactive pages and {{ total_features }} features. Select a system to explore.</p>
+                </div>
+
+                <!-- Summary cards -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10">
+                    <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                        <p class="text-3xl font-bold text-cyan-600">{{ total_systems }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Systems</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                        <p class="text-3xl font-bold text-emerald-600">{{ total_features }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Features</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                        <p class="text-3xl font-bold text-blue-600">{{ total_templates }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Pages Built</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                        <p class="text-3xl font-bold text-amber-600">40+</p>
+                        <p class="text-xs text-gray-400 mt-1">Phases</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                        <p class="text-3xl font-bold text-purple-600">5</p>
+                        <p class="text-xs text-gray-400 mt-1">AI Chats</p>
+                    </div>
+                </div>
+
+                <!-- All systems list -->
+                <div class="space-y-4">
+                    {% for sys in systems %}
+                    <div class="bg-white rounded-xl shadow-sm border hover:shadow-md transition overflow-hidden">
+                        <div class="flex items-stretch">
+                            <div class="w-2 bg-gradient-to-b {{ sys.gradient }} flex-shrink-0"></div>
+                            <div class="p-5 flex-1">
+                                <div class="flex items-center gap-5 mb-3">
+                                    <div class="w-14 h-14 bg-gradient-to-br {{ sys.gradient }} rounded-xl flex items-center justify-center flex-shrink-0">
+                                        <i class="fas {{ sys.icon }} text-white text-xl"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-3 mb-1">
+                                            <h3 class="font-bold text-gray-800">{{ sys.name }}</h3>
+                                            <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">{{ sys.category }}</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 line-clamp-1">{{ sys.description }}</p>
+                                        <div class="flex flex-wrap gap-3 mt-1">
+                                            <span class="text-xs text-green-600 font-medium"><i class="fas fa-check-circle mr-1"></i>{{ sys.feature_count }} features</span>
+                                            <span class="text-xs text-blue-600 font-medium"><i class="fas fa-th-large mr-1"></i>{{ sys.page_count }} pages</span>
+                                            <span class="text-xs text-purple-600 font-medium"><i class="far fa-clock mr-1"></i>{{ sys.duration }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 flex-shrink-0">
+                                        <a href="{{ sys.url }}" class="text-xs bg-gradient-to-r {{ sys.gradient }} text-white px-4 py-2 rounded-lg hover:opacity-90 transition">Open</a>
+                                        <a href="/enterprise/?system={{ sys.key }}" class="bg-gray-100 text-gray-600 px-3 py-2 rounded-lg hover:bg-gray-200 transition text-xs">Explore</a>
+                                    </div>
+                                </div>
+                                <!-- Quick page links -->
+                                <div class="flex flex-wrap gap-1.5 mt-2 pl-[76px]">
+                                    {% for page in sys.pages|slice:":8" %}
+                                    <a href="{{ page.url }}" class="inline-flex items-center gap-1 bg-gray-50 hover:bg-{{ page.color }}-50 text-gray-600 hover:text-{{ page.color }}-700 text-xs px-2 py-1 rounded-lg transition border border-transparent hover:border-{{ page.color }}-200">
+                                        <i class="fas {{ page.icon }} text-{{ page.color }}-500 text-[10px]"></i>
+                                        {{ page.title }}
+                                    </a>
+                                    {% endfor %}
+                                    {% if sys.page_count > 8 %}
+                                    <a href="/enterprise/?system={{ sys.key }}" class="text-xs text-blue-600 hover:text-blue-800 px-2 py-1 font-medium">+{{ sys.page_count|add:"-8" }} more</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<script>
+function showTab(name){
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('active');b.style.borderColor='transparent'});
+    document.getElementById('panel-'+name).classList.remove('hidden');
+    const btn=document.getElementById('tab-'+name);
+    btn.classList.add('active');btn.style.borderColor='currentColor';
+}
+function filterPages(){
+    const q=(document.getElementById('pageSearch').value||'').toLowerCase();
+    const t=document.getElementById('typeFilter').value;
+    document.querySelectorAll('#pagesGrid .page-item').forEach(el=>{
+        const matchText=el.textContent.toLowerCase().includes(q);
+        const matchType=!t||el.dataset.type===t;
+        el.style.display=(matchText&&matchType)?'':'none';
+    });
+}
+</script>
+</body>
+</html>

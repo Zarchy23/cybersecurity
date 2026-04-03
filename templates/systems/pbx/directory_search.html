@@ -1,0 +1,68 @@
+{%  extends "systems/base_system.html" %}
+{% block title %}Directory Search - Pbx{% endblock %}
+{% block nav_title %}<a href="/systems/pbx/" class="hover:text-cyan-300">Pbx</a> <span class="text-gray-500 mx-1">&rsaquo;</span> Directory Search{% endblock %}
+
+{% block header %}
+<div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white">
+<div class="max-w-7xl mx-auto px-4 py-6">
+<div class="flex items-center justify-between flex-wrap gap-3">
+<div>
+<h1 class="text-2xl font-bold flex items-center gap-3">
+<i class="fas fa-cog"></i> Directory Search
+</h1>
+<p class="text-blue-200 mt-1 text-sm">Pbx &mdash; Feature Management Interface</p>
+</div>
+<div class="flex gap-2">
+<button onclick="location.reload()" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-lg text-sm transition">
+<i class="fas fa-rotate mr-1"></i> Refresh
+</button>
+<a href="/systems/pbx/" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-lg text-sm transition">
+<i class="fas fa-arrow-left mr-1"></i> Back
+</a>
+</div>
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-4 gap-4 mb-6">
+<div class="stat-card bg-white rounded-xl shadow p-5 border-l-4 border-blue-500">
+<p class="text-xs text-gray-500 uppercase">Total Items</p>
+<p class="text-2xl font-bold text-gray-800">5,378</p>
+</div>
+<div class="stat-card bg-white rounded-xl shadow p-5 border-l-4 border-green-500">
+<p class="text-xs text-gray-500 uppercase">Active</p>
+<p class="text-2xl font-bold text-gray-800">937</p>
+</div>
+<div class="stat-card bg-white rounded-xl shadow p-5 border-l-4 border-amber-500">
+<p class="text-xs text-gray-500 uppercase">Success Rate</p>
+<p class="text-2xl font-bold text-gray-800">95%</p>
+</div>
+<div class="stat-card bg-white rounded-xl shadow p-5 border-l-4 border-orange-500">
+<p class="text-xs text-gray-500 uppercase">Pending</p>
+<p class="text-2xl font-bold text-gray-800">12</p>
+</div>
+</div>
+
+<div class="bg-white rounded-xl shadow p-6 mb-6">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-lg font-bold text-gray-800"><i class="fas fa-list mr-2 text-blue-500"></i> Directory Search</h2>
+<button onclick="showToast('Feature under development')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 transition">
+<i class="fas fa-plus mr-1"></i> Add New
+</button>
+</div>
+<div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
+<i class="fas fa-info-circle mr-2"></i>
+<strong>Template Stub:</strong> This is an auto-generated template. Customize it in <code>templates/systems/pbx/directory_search.html</code>
+</div>
+<table class="w-full mt-4 text-sm">
+<thead><tr class="border-b"><th class="text-left py-2 px-3 font-semibold">Name</th><th class="text-left py-2 px-3 font-semibold">Status</th><th class="text-left py-2 px-3 font-semibold">Action</th></tr></thead>
+<tbody>
+<tr class="border-b hover:bg-gray-50"><td class="py-3 px-3">Sample Item 1</td><td class="py-3 px-3"><span class="badge bg-green-100 text-green-700">Active</span></td><td class="py-3 px-3"><a href="#" class="text-blue-600 hover:underline text-xs">Edit</a></td></tr>
+<tr class="border-b hover:bg-gray-50"><td class="py-3 px-3">Sample Item 2</td><td class="py-3 px-3"><span class="badge bg-amber-100 text-amber-700">Pending</span></td><td class="py-3 px-3"><a href="#" class="text-blue-600 hover:underline text-xs">Edit</a></td></tr>
+<tr class="border-b hover:bg-gray-50"><td class="py-3 px-3">Sample Item 3</td><td class="py-3 px-3"><span class="badge bg-gray-100 text-gray-700">Inactive</span></td><td class="py-3 px-3"><a href="#" class="text-blue-600 hover:underline text-xs">Edit</a></td></tr>
+</tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "systems/base_system.html" %}
+{% block title %}IP PBX System{% endblock %}
+{% block nav_title %}<i class="fas fa-phone-volume text-lime-400 mr-1"></i> IP PBX System{% endblock %}
+
+{% block header %}
+<div class="bg-gradient-to-r from-lime-700 to-green-800 text-white px-4 py-6">
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-2xl font-extrabold">IP PBX Management System</h1>
+        <p class="text-lime-200 text-sm mt-1">Extensions, call logs, IVR menus, call analytics, and sentiment tracking</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="color"],
+textarea,
+select {
+    color: #111827 !important;
+    background-color: #ffffff !important;
+}
+
+label, h1, h2, h3, h4, h5, h6, p {
+    color: #111827 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af !important;
+}
+</style>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-lime-500">
+        <p class="text-xs text-gray-500">Total Calls</p><p class="text-2xl font-bold">{{ total_calls }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-green-500">
+        <p class="text-xs text-gray-500">Online Extensions</p><p class="text-2xl font-bold">{{ online_extensions }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-blue-500">
+        <p class="text-xs text-gray-500">Total Duration</p><p class="text-2xl font-bold">{{ total_duration|floatformat:0 }}s</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-amber-500">
+        <p class="text-xs text-gray-500">Total Cost</p><p class="text-2xl font-bold">${{ total_cost|floatformat:2 }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3">Call Direction</h3>
+        <canvas id="dirChart" height="120"></canvas>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3">Call Status</h3>
+        <canvas id="statusChart" height="120"></canvas>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="flex gap-4 border-b mb-4 text-sm">
+    <button onclick="showTab('calls')" class="tab-btn pb-2 tab-active text-lime-600" id="t-calls">Call Logs</button>
+    <button onclick="showTab('exts')" class="tab-btn pb-2 text-gray-500" id="t-exts">Extensions ({{ extensions|length }})</button>
+    <button onclick="showTab('ivr')" class="tab-btn pb-2 text-gray-500" id="t-ivr">IVR Menus</button>
+</div>
+
+<div id="tab-calls" class="tab-panel">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">Direction</th><th class="px-4 py-3 text-left text-xs text-gray-500">Caller</th><th class="px-4 py-3 text-left text-xs text-gray-500">Callee</th><th class="px-4 py-3 text-left text-xs text-gray-500">Status</th><th class="px-4 py-3 text-left text-xs text-gray-500">Duration</th><th class="px-4 py-3 text-left text-xs text-gray-500">Cost</th><th class="px-4 py-3 text-left text-xs text-gray-500">Sentiment</th><th class="px-4 py-3 text-left text-xs text-gray-500">Time</th></tr></thead>
+            <tbody>
+            {% for c in calls %}
+            <tr class="table-row border-t">
+                <td class="px-4 py-2"><span class="badge {% if c.direction == 'inbound' %}bg-green-100 text-green-700{% elif c.direction == 'outbound' %}bg-blue-100 text-blue-700{% else %}bg-gray-100 text-gray-600{% endif %}">{{ c.direction }}</span></td>
+                <td class="px-4 py-2 font-mono text-xs">{{ c.caller }}</td>
+                <td class="px-4 py-2 font-mono text-xs">{{ c.callee }}</td>
+                <td class="px-4 py-2"><span class="badge {% if c.status == 'answered' %}bg-green-100 text-green-700{% elif c.status == 'missed' %}bg-red-100 text-red-700{% elif c.status == 'voicemail' %}bg-purple-100 text-purple-700{% else %}bg-gray-100 text-gray-600{% endif %}">{{ c.status }}</span></td>
+                <td class="px-4 py-2 text-gray-600">{{ c.duration_seconds }}s</td>
+                <td class="px-4 py-2 text-gray-500">${{ c.cost }}</td>
+                <td class="px-4 py-2">{% if c.sentiment %}<span class="badge {% if c.sentiment == 'positive' %}bg-green-100 text-green-700{% elif c.sentiment == 'negative' or c.sentiment == 'frustrated' %}bg-red-100 text-red-700{% else %}bg-gray-100 text-gray-600{% endif %}">{{ c.sentiment }}</span>{% else %}—{% endif %}</td>
+                <td class="px-4 py-2 text-gray-400 text-xs">{{ c.started_at|timesince }} ago</td>
+            </tr>
+            {% empty %}<tr><td colspan="8" class="px-4 py-8 text-center text-gray-400">No call logs.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-exts" class="tab-panel hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for ext in extensions %}
+    <div class="bg-white rounded-xl shadow-sm border p-4 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 {% if ext.status == 'online' %}bg-green-100 text-green-700{% elif ext.status == 'busy' %}bg-red-100 text-red-700{% elif ext.status == 'dnd' %}bg-yellow-100 text-yellow-700{% else %}bg-gray-100 text-gray-500{% endif %}">
+            <i class="fas {% if ext.type == 'user' %}fa-user{% elif ext.type == 'queue' %}fa-users{% elif ext.type == 'conference' %}fa-video{% else %}fa-sitemap{% endif %} text-lg"></i>
+        </div>
+        <div class="flex-1">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-gray-800 text-sm">Ext {{ ext.number }}</span>
+                <span class="badge {% if ext.status == 'online' %}bg-green-100 text-green-700{% elif ext.status == 'busy' %}bg-red-100 text-red-700{% elif ext.status == 'dnd' %}bg-yellow-100 text-yellow-700{% else %}bg-gray-100 text-gray-500{% endif %}">{{ ext.status }}</span>
+            </div>
+            <p class="text-xs text-gray-500">{{ ext.name }}</p>
+            <p class="text-xs text-gray-400">{{ ext.department }} · {% if ext.voicemail_enabled %}<i class="fas fa-voicemail text-green-400"></i> VM{% endif %}</p>
+        </div>
+    </div>
+    {% empty %}<div class="col-span-3 text-center text-gray-400 py-8">No extensions configured.</div>{% endfor %}
+    </div>
+</div>
+
+<div id="tab-ivr" class="tab-panel hidden">
+    <div class="space-y-4">
+    {% for ivr in ivr_menus %}
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-gray-800"><i class="fas fa-sitemap text-lime-600 mr-1"></i> {{ ivr.name }}</h4>
+            <span class="badge {% if ivr.is_active %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-600{% endif %}">{% if ivr.is_active %}Active{% else %}Inactive{% endif %}</span>
+        </div>
+        <p class="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg mb-3 italic">"{{ ivr.greeting_text }}"</p>
+        <h5 class="text-xs font-semibold text-gray-400 uppercase mb-2">Menu Options</h5>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+        {% for opt in ivr.options %}
+        <div class="bg-gray-50 rounded-lg p-3 flex items-center gap-3">
+            <div class="w-8 h-8 bg-lime-100 text-lime-700 rounded-full flex items-center justify-center font-bold text-sm">{{ opt.key }}</div>
+            <div>
+                <p class="text-sm font-medium text-gray-700">{{ opt.label }}</p>
+                <p class="text-xs text-gray-400">{{ opt.action }} → {{ opt.target }}</p>
+            </div>
+        </div>
+        {% endfor %}
+        </div>
+    </div>
+    {% empty %}<div class="text-center text-gray-400 py-8">No IVR menus configured.</div>{% endfor %}
+    </div>
+</div>
+
+<!-- Feature Navigation Grid -->
+<div class="bg-white rounded-xl shadow-sm border p-5 mb-6" id="feature-nav-grid">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-bold text-gray-700"><i class="fas fa-th-large mr-2 text-gray-400"></i>All IP PBX System Features (33)</h3>
+<input type="text" id="featureSearch" placeholder="Search features..." class="border rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-300 focus:outline-none" oninput="document.querySelectorAll('#feature-nav-grid a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+<a href="/systems/pbx/pbx_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-gauge-high text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">PBX Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Dashboard</span></div></a><a href="/systems/pbx/extension_manager/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-phone text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Extension Manager</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/pbx/call_routing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-route text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Call Routing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/auto_attendant/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-robot text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Auto Attendant</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/queue_manager/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-people-line text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Queue Manager</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/pbx/real_time_monitor/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-chart-line text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Real-Time Monitor</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/pbx/sip_diagnostics/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-stethoscope text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">SIP Diagnostics</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/pbx/network_latency/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-gauge text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Network Latency</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/pbx/call_recording/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-record-vinyl text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Call Recording</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/pbx/speech_analytics/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-comment-dots text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Speech Analytics</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/pbx/crm_popups/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-window-restore text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">CRM Popups</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/sms_gateway/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-comment-sms text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">SMS Gateway</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/conference_bridge/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-users text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Conference Bridge</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/pbx/whisper_barge/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-pink-300 hover:bg-pink-50 transition"><div class="bg-pink-100 p-2 rounded-lg group-hover:bg-pink-200 transition"><i class="fas fa-headset text-pink-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Whisper/Barge</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/pbx/voicemail_transcript/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-envelope text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Voicemail Transcript</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/pbx/call_billing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-file-invoice-dollar text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Call Billing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/pbx/cost_allocation/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-chart-pie text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Cost Allocation</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/pbx/sip_auth/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-lock text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">SIP Auth</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/toll_fraud_detection/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-shield-halved text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Toll Fraud Detection</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/pbx/srtp_encryption/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition"><div class="bg-gray-100 p-2 rounded-lg group-hover:bg-gray-200 transition"><i class="fas fa-lock text-gray-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">SRTP Encryption</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/web_rtc_softphone/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-headset text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">WebRTC Softphone</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/pbx/emergency_routing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-truck-medical text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Emergency Routing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/predictive_dialer/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-phone-flip text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Predictive Dialer</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/pbx/skills_based_routing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-diagram-project text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Skills-Based Routing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/time_based_routing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-clock text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Time-Based Routing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/trunk_aggregation/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-code-branch text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Trunk Aggregation</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/pbx/cdr_export/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-file-export text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">CDR Export</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/dnd_schedule/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-moon text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">DND Schedule</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/call_parking/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-square-parking text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Call Parking</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/pbx/wallboard_display/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-display text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Wallboard Display</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/pbx/agent_performance/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-chart-bar text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Agent Performance</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/pbx/ivr_reporting/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-sitemap text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">IVR Reporting</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/pbx/api_pbx/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-code text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">PBX API</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a>
+</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+const dirData = JSON.parse('{{ direction_counts|safe }}');
+const statData = JSON.parse('{{ status_counts|safe }}');
+new Chart(document.getElementById('dirChart'), {type:'doughnut', data:{labels:Object.keys(dirData), datasets:[{data:Object.values(dirData), backgroundColor:['#22c55e','#3b82f6','#94a3b8']}]}, options:{responsive:true, plugins:{legend:{position:'bottom'}}}});
+new Chart(document.getElementById('statusChart'), {type:'bar', data:{labels:Object.keys(statData), datasets:[{label:'Calls',data:Object.values(statData), backgroundColor:['#22c55e','#ef4444','#8b5cf6','#f59e0b','#6b7280']}]}, options:{responsive:true, plugins:{legend:{display:false}}}});
+
+function showTab(name){
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('tab-active','text-lime-600');b.classList.add('text-gray-500')});
+    document.getElementById('tab-'+name).classList.remove('hidden');
+    document.getElementById('t-'+name).classList.add('tab-active','text-lime-600');
+    document.getElementById('t-'+name).classList.remove('text-gray-500');
+}
+{% endblock %}
+

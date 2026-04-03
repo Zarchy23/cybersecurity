@@ -1,0 +1,17 @@
+__pycache__
+*.pyc
+*.pyo
+.env
+.git
+.gitignore
+.azure
+*.sqlite3
+db.sqlite3
+node_modules
+.vscode
+*.md
+test_*.py
+diagnose_*.py
+gen_*.py
+staticfiles/
+media/

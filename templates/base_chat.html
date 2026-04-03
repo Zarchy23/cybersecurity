@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Chat{% endblock %} — Enterprise Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.0/marked.min.js"></script>
+    <style>
+        :root{--primary:{% block primary_color %}#7c3aed{% endblock %};--primary-light:{% block primary_light %}#ede9fe{% endblock %};--gradient:{% block gradient %}linear-gradient(135deg,#7c3aed,#6d28d9){% endblock %}}
+        body{font-family:'Inter',system-ui,-apple-system,sans-serif}
+        .chat-container{height:calc(100vh - 64px);display:flex;flex-direction:column}
+        .messages-area{flex:1;overflow-y:auto;scroll-behavior:smooth}
+        .messages-area::-webkit-scrollbar{width:6px}.messages-area::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+        .msg-user{background:var(--primary);color:white;border-radius:20px 20px 4px 20px;max-width:75%}
+        .msg-bot{background:#f3f4f6;color:#1f2937;border-radius:20px 20px 20px 4px;max-width:80%}
+        .msg-bot pre{background:#1e293b;border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.82rem}
+        .msg-bot code:not(pre code){background:#e5e7eb;padding:1px 6px;border-radius:4px;font-size:.85em}
+        .msg-bot ul,.msg-bot ol{padding-left:1.5em;margin:6px 0}.msg-bot li{margin:2px 0}
+        .msg-bot h1,.msg-bot h2,.msg-bot h3{font-weight:700;margin:8px 0 4px}
+        .msg-bot h1{font-size:1.15em}.msg-bot h2{font-size:1.05em}.msg-bot h3{font-size:.95em}
+        .msg-bot p{margin:4px 0}
+        .msg-bot a{color:var(--primary);text-decoration:underline}
+        .typing-dot{width:8px;height:8px;border-radius:50%;background:#9ca3af;animation:bounce .6s infinite alternate}
+        .typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
+        @keyframes bounce{to{transform:translateY(-6px);opacity:.4}}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+        .msg-animate{animation:fadeIn .3s ease}
+        .suggestion-chip{transition:all .15s}.suggestion-chip:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+        .sidebar-link{transition:all .15s}.sidebar-link:hover,.sidebar-link.active{background:rgba(255,255,255,.12)}
+    </style>
+</head>
+<body class="bg-white text-gray-800">
+
+<!-- Top Nav -->
+<nav class="h-16 flex items-center justify-between px-4 shadow-sm border-b bg-white sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2 text-gray-700 hover:text-gray-900 transition">
+            <i class="fas fa-microchip text-lg" style="color:var(--primary)"></i>
+            <span class="font-bold text-sm hidden sm:inline">Enterprise Platform</span>
+        </a>
+        <span class="text-gray-300">|</span>
+        <div class="flex items-center gap-2">
+            <i class="fas {% block nav_icon %}fa-robot{% endblock %}" style="color:var(--primary)"></i>
+            <span class="font-semibold text-sm">{% block nav_title %}AI Chat{% endblock %}</span>
+        </div>
+    </div>
+    <div class="flex items-center gap-2 text-sm">
+        <a href="/" class="text-gray-400 hover:text-gray-700 px-2 py-1 rounded transition hidden md:inline">Dashboard</a>
+        <a href="/general/" class="text-gray-400 hover:text-gray-700 px-2 py-1 rounded transition hidden md:inline">General</a>
+        <a href="/customer-support/" class="text-gray-400 hover:text-gray-700 px-2 py-1 rounded transition hidden md:inline">Support</a>
+        <a href="/student-helpdesk/" class="text-gray-400 hover:text-gray-700 px-2 py-1 rounded transition hidden md:inline">Student</a>
+        <a href="/it-troubleshooting/" class="text-gray-400 hover:text-gray-700 px-2 py-1 rounded transition hidden md:inline">IT</a>
+        <a href="/system-development/" class="text-gray-400 hover:text-gray-700 px-2 py-1 rounded transition hidden md:inline">Dev Hub</a>
+        <button onclick="clearChat()" class="text-gray-400 hover:text-red-500 px-2 py-1 rounded transition" title="Clear chat"><i class="fas fa-trash-can"></i></button>
+    </div>
+</nav>
+
+<div class="chat-container max-w-4xl mx-auto w-full">
+    <!-- Messages -->
+    <div class="messages-area px-4 py-6 space-y-4" id="messages">
+        <!-- Welcome message -->
+        <div class="flex justify-center mb-6">
+            <div class="text-center max-w-md">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-3" style="background:var(--gradient)">
+                    <i class="fas {% block welcome_icon %}fa-robot{% endblock %} text-white text-2xl"></i>
+                </div>
+                <h2 class="text-xl font-bold text-gray-800 mb-1">{% block welcome_title %}AI Assistant{% endblock %}</h2>
+                <p class="text-sm text-gray-500 mb-4">{% block welcome_desc %}Ask me anything. I'm powered by AI and ready to help.{% endblock %}</p>
+            </div>
+        </div>
+        <!-- Suggestion chips -->
+        <div class="flex flex-wrap justify-center gap-2 mb-4" id="suggestions">
+            {% block suggestions %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Typing indicator (hidden by default) -->
+    <div id="typing-indicator" class="hidden px-6 pb-2">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background:var(--primary-light)">
+                <i class="fas fa-robot text-xs" style="color:var(--primary)"></i>
+            </div>
+            <div class="bg-gray-100 rounded-2xl px-4 py-3 flex gap-1.5">
+                <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input area -->
+    <div class="border-t bg-white px-4 py-3">
+        <form onsubmit="sendMessage(event)" class="flex items-end gap-3 max-w-3xl mx-auto">
+            <div class="flex-1 relative">
+                <textarea id="message-input" rows="1" placeholder="{% block input_placeholder %}Type your message...{% endblock %}"
+                    class="w-full border border-gray-300 rounded-2xl px-4 py-3 pr-12 text-sm resize-none focus:outline-none focus:ring-2 focus:border-transparent transition"
+                    style="--tw-ring-color:var(--primary);max-height:120px"
+                    oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+            </div>
+            <button type="submit" id="send-btn"
+                class="w-11 h-11 rounded-full flex items-center justify-center text-white flex-shrink-0 transition hover:opacity-90 disabled:opacity-40"
+                style="background:var(--gradient)">
+                <i class="fas fa-paper-plane text-sm"></i>
+            </button>
+        </form>
+        <p class="text-center text-xs text-gray-400 mt-2">AI-powered responses · Enterprise Platform</p>
+    </div>
+</div>
+
+<script>
+const CHAT_TYPE = '{% block chat_type %}general{% endblock %}';
+const CSRF_TOKEN = '{% csrf_token %}';
+let sessionId = null;
+let isProcessing = false;
+
+// Initialize session on load
+document.addEventListener('DOMContentLoaded', initSession);
+document.getElementById('message-input').addEventListener('keydown', e => {
+    if(e.key === 'Enter' && !e.shiftKey){e.preventDefault();sendMessage(e)}
+});
+
+async function initSession(){
+    try{
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+        const formData = new FormData();
+        formData.append('chat_type', CHAT_TYPE);
+        const res = await fetch('/api/create-session/', {
+            method:'POST',
+            headers:{'X-CSRFToken': csrfToken},
+            body: formData
+        });
+        const data = await res.json();
+        sessionId = data.session_id;
+    }catch(e){
+        console.error('Session init failed:', e);
+        sessionId = 'local-' + Date.now();
+    }
+}
+
+async function sendMessage(e){
+    e.preventDefault();
+    const input = document.getElementById('message-input');
+    const msg = input.value.trim();
+    if(!msg || isProcessing) return;
+
+    // Hide suggestions
+    document.getElementById('suggestions').classList.add('hidden');
+
+    // Add user message
+    appendMessage('user', msg);
+    input.value = '';
+    input.style.height = 'auto';
+    isProcessing = true;
+    document.getElementById('send-btn').disabled = true;
+
+    // Show typing
+    document.getElementById('typing-indicator').classList.remove('hidden');
+    scrollToBottom();
+
+    try{
+        const res = await fetch('/api/send-message/', {
+            method:'POST',
+            headers:{'Content-Type':'application/json', 'X-CSRFToken': getCSRF()},
+            body: JSON.stringify({message: msg, session_id: sessionId, chat_type: CHAT_TYPE})
+        });
+        const data = await res.json();
+        document.getElementById('typing-indicator').classList.add('hidden');
+
+        if(data.error){
+            appendMessage('bot', 'Sorry, an error occurred: ' + data.error);
+        } else {
+            appendMessage('bot', data.message);
+        }
+    }catch(err){
+        document.getElementById('typing-indicator').classList.add('hidden');
+        appendMessage('bot', 'I apologize, but I\'m having trouble connecting. Please try again.');
+    }
+
+    isProcessing = false;
+    document.getElementById('send-btn').disabled = false;
+}
+
+function appendMessage(type, content){
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'flex msg-animate ' + (type === 'user' ? 'justify-end' : 'justify-start');
+
+    if(type === 'user'){
+        div.innerHTML = `<div class="msg-user px-4 py-2.5 text-sm">${escapeHtml(content)}</div>`;
+    } else {
+        const rendered = renderMarkdown(content);
+        div.innerHTML = `
+            <div class="flex items-start gap-2.5 max-w-[80%]">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1" style="background:var(--primary-light)">
+                    <i class="fas fa-robot text-xs" style="color:var(--primary)"></i>
+                </div>
+                <div class="msg-bot px-4 py-3 text-sm">${rendered}</div>
+            </div>`;
+    }
+
+    container.appendChild(div);
+    scrollToBottom();
+
+    // Highlight code blocks
+    div.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+}
+
+function renderMarkdown(text){
+    try{
+        marked.setOptions({breaks:true, gfm:true});
+        return marked.parse(text);
+    }catch(e){
+        return text.replace(/\n/g,'<br>');
+    }
+}
+
+function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+}
+
+function scrollToBottom(){
+    const area = document.getElementById('messages');
+    setTimeout(()=>area.scrollTop = area.scrollHeight, 50);
+}
+
+function clearChat(){
+    const container = document.getElementById('messages');
+    // Keep only welcome and suggestions
+    const msgs = container.querySelectorAll('.msg-animate');
+    msgs.forEach(m => m.remove());
+    document.getElementById('suggestions').classList.remove('hidden');
+    initSession();
+}
+
+function useSuggestion(text){
+    document.getElementById('message-input').value = text;
+    sendMessage(new Event('submit'));
+}
+
+function getCSRF(){
+    const el = document.querySelector('[name=csrfmiddlewaretoken]');
+    if(el) return el.value;
+    const cookie = document.cookie.split(';').find(c=>c.trim().startsWith('csrftoken='));
+    return cookie ? cookie.split('=')[1] : '';
+}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

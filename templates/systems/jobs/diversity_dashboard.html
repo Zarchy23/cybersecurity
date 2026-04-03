@@ -1,0 +1,102 @@
+{% extends "systems/base_system.html" %}
+{% block title %}Diversity Dashboard - Job Matching Platform{% endblock %}
+{% block nav_title %}<a href="/systems/jobs/" class="hover:text-cyan-300">Job Matching Platform</a> <span class="text-gray-500 mx-1">&rsaquo;</span> Diversity Dashboard{% endblock %}
+
+{% block header %}
+<div class="bg-gradient-to-r from-violet-600 to-violet-800 text-white">
+<div class="max-w-7xl mx-auto px-4 py-6">
+<div class="flex items-center justify-between flex-wrap gap-3">
+<div><h1 class="text-2xl font-bold flex items-center gap-3"><i class="fas fa-people-group"></i> Diversity Dashboard</h1>
+<p class="text-violet-200 mt-1 text-sm">Job Matching Platform &mdash; Feature Management Interface</p></div>
+<div class="flex gap-2">
+<button onclick="location.reload()" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-lg text-sm transition"><i class="fas fa-rotate mr-1"></i> Refresh</button>
+<a href="/systems/jobs/" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-lg text-sm transition"><i class="fas fa-arrow-left mr-1"></i> Back</a>
+</div></div></div></div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="color"],
+textarea,
+select {
+    color: #111827 !important;
+    background-color: #ffffff !important;
+}
+
+label, h1, h2, h3, h4, h5, h6, p {
+    color: #111827 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af !important;
+}
+</style>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6"><div class="stat-card bg-white rounded-xl shadow p-5 border-l-4 border-violet-500">
+<div class="flex justify-between items-start"><div>
+<p class="text-xs text-gray-500 uppercase tracking-wide">Total Items</p>
+<p class="text-2xl font-bold text-gray-800 mt-1">3520</p></div>
+<div class="bg-violet-100 p-3 rounded-lg"><i class="fas fa-database text-violet-600 text-xl"></i></div>
+</div></div>
+<div class="stat-card bg-white rounded-xl shadow p-5 border-l-4 border-green-500">
+<div class="flex justify-between items-start"><div>
+<p class="text-xs text-gray-500 uppercase tracking-wide">Active</p>
+<p class="text-2xl font-bold text-gray-800 mt-1">574</p></div>
+<div class="bg-green-100 p-3 rounded-lg"><i class="fas fa-check-circle text-green-600 text-xl"></i></div>
+</div></div>
+<div class="stat-card bg-white rounded-xl shadow p-5 border-l-4 border-blue-500">
+<div class="flex justify-between items-start"><div>
+<p class="text-xs text-gray-500 uppercase tracking-wide">Success Rate</p>
+<p class="text-2xl font-bold text-gray-800 mt-1">83%</p></div>
+<div class="bg-blue-100 p-3 rounded-lg"><i class="fas fa-chart-line text-blue-600 text-xl"></i></div>
+</div></div>
+<div class="stat-card bg-white rounded-xl shadow p-5 border-l-4 border-orange-500">
+<div class="flex justify-between items-start"><div>
+<p class="text-xs text-gray-500 uppercase tracking-wide">Pending</p>
+<p class="text-2xl font-bold text-gray-800 mt-1">3</p></div>
+<div class="bg-orange-100 p-3 rounded-lg"><i class="fas fa-clock text-orange-600 text-xl"></i></div>
+</div></div>
+</div>
+<div class="bg-white rounded-xl shadow mb-6">
+<div class="p-4 border-b flex justify-between items-center flex-wrap gap-2">
+<h3 class="font-semibold text-gray-800"><i class="fas fa-table mr-2 text-gray-400"></i>Diversity Dashboard</h3>
+<div class="flex gap-2">
+<input type="text" placeholder="Search..." class="border rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none w-48" onkeyup="filterTable(this)">
+<button onclick="submitForm(event)" class="bg-gray-100 px-3 py-1.5 rounded-lg text-sm hover:bg-gray-200 transition"><i class="fas fa-download"></i></button>
+<button onclick="location.reload()" class="bg-gray-100 px-3 py-1.5 rounded-lg text-sm hover:bg-gray-200 transition"><i class="fas fa-rotate"></i></button></div></div>
+<div class="overflow-x-auto"><table class="w-full" id="dataTable"><thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th><th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th><th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th><th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th><th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th><th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Updated</th><th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th></tr></thead><tbody>
+{% for item in items %}
+<tr class="table-row border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition">
+{% for key, value in item.items %}
+<td class="px-4 py-3 text-sm text-gray-600">{{ value }}</td>
+{% endfor %}
+<td class="px-4 py-3 text-sm"><button class="text-blue-600 hover:text-blue-800 mr-2"><i class="fas fa-pen text-xs"></i></button><button class="text-red-500 hover:text-red-700"><i class="fas fa-trash text-xs"></i></button></td>
+</tr>
+{% empty %}
+<tr><td colspan="99" class="px-4 py-3 text-center text-gray-500">No data available</td></tr>
+{% endfor %}
+<tr class="table-row border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition"><td class="px-4 py-3 text-sm font-mono text-gray-600">#1007</td><td class="px-4 py-3 text-sm font-medium text-gray-900">Hotel Net</td><td class="px-4 py-3 text-sm text-gray-600">Sample-8</td><td class="px-4 py-3 text-sm"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Critical</span></td><td class="px-4 py-3 text-sm text-gray-600">Sample-8</td><td class="px-4 py-3 text-sm text-gray-600">Sample-8</td><td class="px-4 py-3 text-sm"><button class="text-blue-600 hover:text-blue-800 mr-2"><i class="fas fa-pen text-xs"></i></button><button class="text-red-500 hover:text-red-700"><i class="fas fa-trash text-xs"></i></button></td></tr>
+</tbody></table></div>
+<div class="p-3 border-t text-xs text-gray-500 flex justify-between items-center"><span>Showing 8 entries</span>
+<div class="flex gap-1"><button class="px-3 py-1 bg-blue-600 text-white rounded text-xs">1</button><button class="px-3 py-1 bg-gray-100 rounded text-xs hover:bg-gray-200">2</button><button class="px-3 py-1 bg-gray-100 rounded text-xs hover:bg-gray-200">3</button></div></div></div>
+<script>function filterTable(el){const v=el.value.toLowerCase();document.querySelectorAll('#dataTable tbody tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(v)?'':'none'});}</script><div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<div class="bg-white rounded-xl shadow p-5"><h3 class="font-semibold text-gray-800 mb-4"><i class="fas fa-chart-line mr-2 text-blue-500"></i>Trend Analysis</h3>
+<canvas id="lc_diversity_dashboard" height="120"></canvas></div>
+<div class="bg-white rounded-xl shadow p-5"><h3 class="font-semibold text-gray-800 mb-4"><i class="fas fa-chart-pie mr-2 text-green-500"></i>Distribution</h3>
+<canvas id="pc_diversity_dashboard" height="120"></canvas></div></div>
+<script>new Chart(document.getElementById('lc_diversity_dashboard'),{"type": "line", "data": {"labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "datasets": [{"label": "This Week", "data": [31, 49, 59, 56, 85, 58, 82], "borderColor": "#3b82f6", "backgroundColor": "rgba(59,130,246,0.1)", "fill": true, "tension": 0.4}, {"label": "Last Week", "data": [74, 54, 38, 45, 62, 43, 48], "borderColor": "#9ca3af", "backgroundColor": "transparent", "borderDash": [5, 5], "tension": 0.4}]}, "options": {"responsive": true, "plugins": {"legend": {"position": "bottom"}}, "scales": {"y": {"beginAtZero": true}}}});new Chart(document.getElementById('pc_diversity_dashboard'),{"type": "doughnut", "data": {"labels": ["Category A", "Category B", "Category C", "Category D"], "datasets": [{"data": [49, 44, 38, 41], "backgroundColor": ["#3b82f6", "#10b981", "#f59e0b", "#ef4444"]}]}, "options": {"responsive": true, "plugins": {"legend": {"position": "bottom"}}}});</script>
+{% endblock %}
+
+{% block extra_js %}
+document.querySelectorAll('.table-row').forEach(r=>{r.addEventListener('click',()=>{r.classList.toggle('bg-blue-50')});});
+{% endblock %}
+

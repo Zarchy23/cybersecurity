@@ -1,0 +1,435 @@
+{%  extends "systems/base_system.html" %}
+
+{% block title %}SIEM Dashboard - Enterprise Platform{% endblock %}
+{% block sidebar_icon %}ri-shield-cross-line{% endblock %}
+{% block sidebar_color %}text-red-400{% endblock %}
+{% block sidebar_title %}SIEM{% endblock %}
+{% block sidebar_subtitle %}  Security Information & Event Management{% endblock %}
+
+{% block header_title %}SIEM{% endblock %}
+{% block header_title_color %}text-red-400{% endblock %}
+{% block header_subtitle %}Security Information & Event Management{% endblock %}
+
+{% block sidebar_nav %}
+            <!-- Dashboard Link -->
+            <a href="/systems/siem/" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 nav-link transition group">
+                <i class="ri-dashboard-line group-hover:text-purple-400 transition"></i>
+                <span>Dashboard</span>
+                <span class="ml-auto text-xs bg-purple-600 px-2 py-1 rounded">Main</span>
+            </a>
+            
+            <!-- Separator -->
+            <div class="my-2 border-t border-gray-700"></div>
+            
+            <!-- Features Section -->
+            <div class="text-xs uppercase text-gray-500 font-semibold px-3 py-2">Features</div>
+            <div class="space-y-1">
+                <a href="/systems/siem/alert-routing/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Alert Routing</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/anomaly-detection/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Anomaly Detection</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/api-integration/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Api Integration</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/audit-log/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Audit Log</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/automation-workflows/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Automation Workflows</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/backup-recovery/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Backup Recovery</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/blacklist-manager/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Blacklist Manager</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/case-management/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Case Management</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/compliance-reports/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Compliance Reports</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/darkweb-monitor/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Darkweb Monitor</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/data-deduplication/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Data Deduplication</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/detection-rules/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Detection Rules</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/distributed-nodes/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Distributed Nodes</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/evidence-vault/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Evidence Vault</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/forensic-timeline/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Forensic Timeline</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/geoip-map/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Geoip Map</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/health-monitor/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Health Monitor</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/high-availability/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>High Availability</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/honeypot-dashboard/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Honeypot Dashboard</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/incident-detail/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Incident Detail</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/incidents/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Incidents</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/ioc-lookup/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Ioc Lookup</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/log-compression/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Log Compression</span>
+                </a>
+                <a href="/systems/siem/log-source-config/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Log Source Config</span>
+                </a>
+                <a href="/systems/siem/log-viewer/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Log Viewer</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/mitre-matrix/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Mitre Matrix</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/notification-templates/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Notification Templates</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/ntp-sync/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Ntp Sync</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/onboarding-wizard/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Onboarding Wizard</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/parsing-rules/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Parsing Rules</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/playbook-designer/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Playbook Designer</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/real-time-stream/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Real Time Stream</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/role-based-access/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Role Based Access</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/scheduled-reports/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Scheduled Reports</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/taxii-feeds/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Taxii Feeds</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/threat-enrichment/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Threat Enrichment</span>
+                </a>
+                <a href="/systems/siem/threat-intel/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Threat Intel</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/ueba-dashboard/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Ueba Dashboard</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/siem/webhook-manager/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Webhook Manager</span>
+                </a>
+            </div>
+
+{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-red-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">Critical</p>
+                <p class="text-3xl font-bold mt-2">{{ critical_count }}</p>
+            </div>
+            <i class="ri-error-warning-line text-3xl text-red-500"></i>
+        </div>
+        <div class="mt-4 text-sm text-red-400">Security Events (24h)</div>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-orange-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">High Priority</p>
+                <p class="text-3xl font-bold mt-2">{{ high_count }}</p>
+            </div>
+            <i class="ri-alert-line text-3xl text-orange-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-yellow-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">Medium</p>
+                <p class="text-3xl font-bold mt-2">{{ medium_count }}</p>
+            </div>
+            <i class="ri-information-line text-3xl text-yellow-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-blue-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">Total Events</p>
+                <p class="text-3xl font-bold mt-2">{{ total_count }}</p>
+            </div>
+            <i class="ri-database-line text-3xl text-blue-500"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+    <div class="bg-gray-800 rounded-lg p-4">
+        <h3 class="text-lg font-bold mb-4">Activity Trends (Last 7 Days)</h3>
+        <canvas id="trendChart" height="120"></canvas>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4">
+        <h3 class="text-lg font-bold mb-4">Distribution</h3>
+        <canvas id="distributionChart" height="120"></canvas>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<div class="bg-gray-800 rounded-lg p-4">
+    <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold">Recent Alerts</h3>
+        <button onclick="showToast('Feature coming soon')" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-sm transition">
+            <i class="ri-download-cloud-line mr-2"></i>Export
+        </button>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="border-b border-gray-700">
+                <tr class="text-left text-gray-400">
+                    <th class="pb-3">Severity</th>
+                    <th class="pb-3">Title</th>
+                    <th class="pb-3">Status</th>
+                    <th class="pb-3">Time</th>
+                    <th class="pb-3">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in recent_alerts %}
+                <tr class="border-b border-gray-800 hover:bg-gray-700/50 transition">
+                    <td class="py-3">
+                        {% if alert.severity == "critical" %}
+                            <span class="bg-red-500 text-xs px-2 py-1 rounded">CRITICAL</span>
+                        {% elif alert.severity == "high" %}
+                            <span class="bg-orange-500 text-xs px-2 py-1 rounded">HIGH</span>
+                        {% elif alert.severity == "medium" %}
+                            <span class="bg-yellow-500 text-xs px-2 py-1 rounded">MEDIUM</span>
+                        {% else %}
+                            <span class="bg-blue-500 text-xs px-2 py-1 rounded">LOW</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ alert.title }}</td>
+                    <td>
+                        {% if alert.status == "new" %}
+                            <span class="text-red-400">New</span>
+                        {% elif alert.status == "investigating" %}
+                            <span class="text-yellow-400">Investigating</span>
+                        {% elif alert.status == "resolved" %}
+                            <span class="text-green-400">Resolved</span>
+                        {% else %}
+                            <span class="text-gray-400">False Positive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ alert.created_at|timesince }} ago</td>
+                    <td><a href="#" class="text-purple-400 hover:text-purple-300">View →</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="py-3 text-center text-gray-500">No alerts yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Parse trend data
+    const trendLabels = {{ trend_labels|safe }};
+    const trendData = {{ trend_data|safe }};
+    const distributionLabels = {{ distribution_labels|safe }};
+    const distributionData = {{ distribution_data|safe }};
+    
+    // Trend Chart
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: trendLabels,
+            datasets: [{
+                label: 'Security Events',
+                data: trendData,
+                borderColor: '#8b5cf6',
+                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af' } } },
+            scales: { 
+                y: { ticks: { color: '#9ca3af' } },
+                x: { ticks: { color: '#9ca3af' } }
+            }
+        }
+    });
+    
+    // Distribution Chart
+    const distCtx = document.getElementById('distributionChart').getContext('2d');
+    new Chart(distCtx, {
+        type: 'doughnut',
+        data: {
+            labels: distributionLabels,
+            datasets: [{
+                data: distributionData,
+                backgroundColor: ['#ef4444', '#f97316', '#eab308', '#3b82f6'],
+                borderColor: '#1f2937'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af' } } }
+        }
+    });
+</script>
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af' } } }
+        }
+    });
+</script>
+{% endblock %}
+
+

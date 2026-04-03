@@ -1,0 +1,209 @@
+{% extends "systems/base_system.html" %}
+{% block title %}Training Institute{% endblock %}
+{% block nav_title %}<i class="fas fa-graduation-cap text-cyan-400 mr-1"></i> Training Institute{% endblock %}
+
+{% block header %}
+<div class="bg-gradient-to-r from-cyan-700 to-blue-800 text-white px-4 py-6">
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-2xl font-extrabold">Training Institute LMS</h1>
+        <p class="text-cyan-200 text-sm mt-1">Courses, quizzes, enrollments, certifications, and progress tracking</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="color"],
+textarea,
+select {
+    color: #111827 !important;
+    background-color: #ffffff !important;
+}
+
+label, h1, h2, h3, h4, h5, h6, p {
+    color: #111827 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af !important;
+}
+</style>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-cyan-500">
+        <p class="text-xs text-gray-500">Active Courses</p><p class="text-2xl font-bold">{{ total_courses }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-blue-500">
+        <p class="text-xs text-gray-500">Enrolled Students</p><p class="text-2xl font-bold">{{ total_enrolled }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-green-500">
+        <p class="text-xs text-gray-500">Certificates Issued</p><p class="text-2xl font-bold">{{ total_certificates }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-purple-500">
+        <p class="text-xs text-gray-500">Avg Progress</p><p class="text-2xl font-bold">{{ avg_progress|floatformat:0 }}%</p>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="flex gap-4 border-b mb-4 text-sm">
+    <button onclick="showTab('courses')" class="tab-btn pb-2 tab-active text-cyan-600" id="t-courses">Courses</button>
+    <button onclick="showTab('quizzes')" class="tab-btn pb-2 text-gray-500" id="t-quizzes">Quizzes</button>
+    <button onclick="showTab('enrollments')" class="tab-btn pb-2 text-gray-500" id="t-enrollments">Enrollments</button>
+    <button onclick="showTab('certs')" class="tab-btn pb-2 text-gray-500" id="t-certs">Certificates</button>
+</div>
+
+<!-- Courses -->
+<div id="tab-courses" class="tab-panel">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for c in courses %}
+    <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+        <div class="bg-gradient-to-r from-cyan-600 to-blue-700 px-4 py-3 text-white">
+            <h4 class="font-bold text-sm">{{ c.title }}</h4>
+            <p class="text-xs opacity-80">{{ c.category }}</p>
+        </div>
+        <div class="p-4">
+            <p class="text-xs text-gray-500 mb-3">{{ c.description|truncatechars:100 }}</p>
+            <div class="flex flex-wrap gap-2 text-xs text-gray-400 mb-3">
+                <span><i class="far fa-clock mr-1"></i>{{ c.duration_weeks }} weeks</span>
+                <span><i class="fas fa-dollar-sign mr-1"></i>{{ c.price }}</span>
+                <span><i class="fas fa-users mr-1"></i>{{ c.enrolled_count }}/{{ c.max_students }}</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                <div class="bg-cyan-500 h-2 rounded-full" style="width:{% widthratio c.enrolled_count c.max_students 100 %}%"></div>
+            </div>
+            <p class="text-xs text-gray-400">{{ c.enrolled_count }} of {{ c.max_students }} seats filled</p>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-3 text-center text-gray-400 py-8">No courses available. Run seed_data to populate.</div>
+    {% endfor %}
+    </div>
+</div>
+
+<!-- Quizzes -->
+<div id="tab-quizzes" class="tab-panel hidden">
+    <div class="space-y-4">
+    {% for q in quizzes %}
+    <div class="bg-white rounded-xl shadow-sm border p-5" id="quiz-{{ q.id }}">
+        <div class="flex items-center justify-between mb-3">
+            <div>
+                <h4 class="font-bold text-gray-800">{{ q.title }}</h4>
+                <p class="text-xs text-gray-400">{{ q.course.title }} · {{ q.time_limit_minutes }} min · Pass: {{ q.pass_score }}%</p>
+            </div>
+            <span class="badge bg-cyan-100 text-cyan-700">{{ q.questions|length }} questions</span>
+        </div>
+        {% for question in q.questions %}
+        <div class="mb-4 p-3 bg-gray-50 rounded-lg">
+            <p class="text-sm font-medium text-gray-700 mb-2">Q{{ forloop.counter }}: {{ question.question }}</p>
+            <div class="grid grid-cols-2 gap-2">
+            {% for opt in question.options %}
+            <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer p-2 rounded hover:bg-gray-100">
+                <input type="radio" name="quiz-{{ q.id }}-q{{ forloop.parentloop.counter0 }}" value="{{ opt }}" class="quiz-answer" data-quiz="{{ q.id }}" data-q="{{ forloop.parentloop.counter0 }}">
+                {{ opt }}
+            </label>
+            {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+        <button onclick="submitQuiz({{ q.id }}, {{ q.questions|length }})" class="bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-cyan-700">
+            <i class="fas fa-paper-plane mr-1"></i> Submit Quiz
+        </button>
+        <div id="quiz-result-{{ q.id }}" class="mt-3 hidden p-3 rounded-lg text-sm"></div>
+    </div>
+    {% empty %}
+    <div class="text-center text-gray-400 py-8">No quizzes available.</div>
+    {% endfor %}
+    </div>
+</div>
+
+<!-- Enrollments -->
+<div id="tab-enrollments" class="tab-panel hidden">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">Student</th><th class="px-4 py-3 text-left text-xs text-gray-500">Course</th><th class="px-4 py-3 text-left text-xs text-gray-500">Status</th><th class="px-4 py-3 text-left text-xs text-gray-500">Progress</th><th class="px-4 py-3 text-left text-xs text-gray-500">Grade</th></tr></thead>
+            <tbody>
+            {% for e in enrollments %}
+            <tr class="table-row border-t">
+                <td class="px-4 py-2 font-medium">{{ e.student.username }}</td>
+                <td class="px-4 py-2 text-gray-600">{{ e.course.title }}</td>
+                <td class="px-4 py-2"><span class="badge {% if e.status == 'active' %}bg-green-100 text-green-700{% elif e.status == 'completed' %}bg-blue-100 text-blue-700{% else %}bg-gray-100 text-gray-600{% endif %}">{{ e.status }}</span></td>
+                <td class="px-4 py-2">
+                    <div class="flex items-center gap-2"><div class="w-20 bg-gray-200 rounded-full h-2"><div class="bg-cyan-500 h-2 rounded-full" style="width:{{ e.progress|floatformat:0 }}%"></div></div><span class="text-xs text-gray-500">{{ e.progress|floatformat:1 }}%</span></div>
+                </td>
+                <td class="px-4 py-2 font-bold text-gray-600">{{ e.grade|default:"—" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="px-4 py-8 text-center text-gray-400">No enrollments.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Certificates -->
+<div id="tab-certs" class="tab-panel hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {% for cert in certificates %}
+    <div class="bg-white rounded-xl shadow-sm border p-4 flex items-center gap-4">
+        <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-xl flex items-center justify-center text-white flex-shrink-0"><i class="fas fa-certificate text-lg"></i></div>
+        <div class="flex-1 min-w-0">
+            <h4 class="font-bold text-sm text-gray-800 truncate">{{ cert.course.title }}</h4>
+            <p class="text-xs text-gray-500">{{ cert.student.username }} · Grade: {{ cert.grade }}</p>
+            <p class="text-xs text-gray-400 font-mono truncate">{{ cert.verification_hash|truncatechars:24 }}</p>
+        </div>
+        <span class="text-xs text-gray-400">{{ cert.issued_at|date:"M d, Y" }}</span>
+    </div>
+    {% empty %}
+    <div class="col-span-2 text-center text-gray-400 py-8">No certificates issued yet.</div>
+    {% endfor %}
+    </div>
+</div>
+
+<!-- Feature Navigation Grid -->
+<div class="bg-white rounded-xl shadow-sm border p-5 mb-6" id="feature-nav-grid">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-bold text-gray-700"><i class="fas fa-th-large mr-2 text-gray-400"></i>All Training Institute Features (35)</h3>
+<input type="text" id="featureSearch" placeholder="Search features..." class="border rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-300 focus:outline-none" oninput="document.querySelectorAll('#feature-nav-grid a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+<a href="/systems/training/student_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-user-graduate text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Student Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Dashboard</span></div></a><a href="/systems/training/course_catalog/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-book-open text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Course Catalog</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/course_player/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-play-circle text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Course Player</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/training/quiz_engine/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-circle-question text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Quiz Engine</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/training/exam_proctoring/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-eye text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Exam Proctoring</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/training/certificate_viewer/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-certificate text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Certificate Viewer</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/training/verify_certificate/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-check-circle text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Verify Certificate</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/training/instructor_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-chalkboard-user text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Instructor Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Dashboard</span></div></a><a href="/systems/training/course_builder/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-hammer text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Course Builder</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/training/timetable_optimizer/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-table-cells text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Timetable Optimizer</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/training/gradebook/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-list-check text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Gradebook</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/discussion_forum_course/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-comments text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Discussion Forum</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/peer_grading/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-users text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Peer Grading</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/spaced_repetition/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-pink-300 hover:bg-pink-50 transition"><div class="bg-pink-100 p-2 rounded-lg group-hover:bg-pink-200 transition"><i class="fas fa-brain text-pink-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Spaced Repetition</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/training/learning_recommender/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-wand-magic-sparkles text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Learning Recommender</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/training/student_retention/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-chart-line text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Student Retention</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/training/course_bundles/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-boxes-stacked text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Course Bundles</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/gamification/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-yellow-300 hover:bg-yellow-50 transition"><div class="bg-yellow-100 p-2 rounded-lg group-hover:bg-yellow-200 transition"><i class="fas fa-trophy text-yellow-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Gamification</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/training/scorm_import/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition"><div class="bg-gray-100 p-2 rounded-lg group-hover:bg-gray-200 transition"><i class="fas fa-file-import text-gray-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">SCORM Import</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/training/badge_issuer/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-award text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Badge Issuer</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/training/waitlist_autoenroll/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-list-ol text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Waitlist Auto-enroll</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/affiliate_marketing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-pink-300 hover:bg-pink-50 transition"><div class="bg-pink-100 p-2 rounded-lg group-hover:bg-pink-200 transition"><i class="fas fa-bullhorn text-pink-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Affiliate Marketing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/crm_leads/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-address-book text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">CRM Leads</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/marketing_campaigns/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-paper-plane text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Marketing Campaigns</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/lead_conversion/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-funnel-dollar text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Lead Conversion</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/training/staff_performance/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-chart-bar text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Staff Performance</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/training/payroll_integration/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-money-check-dollar text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Payroll Integration</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/training/leave_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-rose-300 hover:bg-rose-50 transition"><div class="bg-rose-100 p-2 rounded-lg group-hover:bg-rose-200 transition"><i class="fas fa-calendar-xmark text-rose-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Leave Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/alumni_tracking/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-users-between-lines text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Alumni Tracking</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/qr_certificate/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-qrcode text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">QR Certificate</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/training/randomized_questions/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-shuffle text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Question Bank</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/training/prerequisites_check/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-list-check text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Prerequisites Check</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/training/conflict_detection/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-triangle-exclamation text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Conflict Detection</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/training/live_classroom/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-video text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Live Classroom</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/training/analytics_academic/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-chart-pie text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Academic Analytics</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a>
+</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+function showTab(name){
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('tab-active','text-cyan-600');b.classList.add('text-gray-500')});
+    document.getElementById('tab-'+name).classList.remove('hidden');
+    document.getElementById('t-'+name).classList.add('tab-active','text-cyan-600');
+    document.getElementById('t-'+name).classList.remove('text-gray-500');
+}
+function submitQuiz(quizId, numQuestions){
+    const answers = [];
+    for(let i=0;i<numQuestions;i++){
+        const sel = document.querySelector('input[name="quiz-'+quizId+'-q'+i+'"]:checked');
+        answers.push(sel ? sel.value : null);
+    }
+    api('/systems/training/api/quiz/'+quizId+'/submit/',{answers:answers})
+    .then(d=>{
+        const el = document.getElementById('quiz-result-'+quizId);
+        el.classList.remove('hidden');
+        if(d.passed){
+            el.className = 'mt-3 p-3 rounded-lg text-sm bg-green-50 text-green-700';
+            el.innerHTML = '<i class="fas fa-trophy mr-1"></i> Passed! Score: '+d.score+'% ('+d.correct+'/'+d.total+') — Certificate issued!';
+        } else {
+            el.className = 'mt-3 p-3 rounded-lg text-sm bg-red-50 text-red-700';
+            el.innerHTML = '<i class="fas fa-times-circle mr-1"></i> Failed. Score: '+d.score+'% ('+d.correct+'/'+d.total+'). Need '+d.total+' correct to pass.';
+        }
+    });
+}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base_chat.html" %}
+{% block title %}System Development Hub{% endblock %}
+{% block primary_color %}#4f46e5{% endblock %}
+{% block primary_light %}#eef2ff{% endblock %}
+{% block gradient %}linear-gradient(135deg,#4f46e5,#7c3aed){% endblock %}
+{% block nav_icon %}fa-code{% endblock %}
+{% block nav_title %}System Development Hub{% endblock %}
+{% block welcome_icon %}fa-code{% endblock %}
+{% block welcome_title %}System Development Consultant{% endblock %}
+{% block welcome_desc %}Expert AI guidance for cybersecurity, FinTech, enterprise systems, development roadmaps, and architecture consulting. Ask about any of the 10 enterprise systems.{% endblock %}
+{% block input_placeholder %}Ask about system development, architecture, cybersecurity, or get project guidance...{% endblock %}
+{% block chat_type %}system_development{% endblock %}
+
+{% block suggestions %}
+<button onclick="useSuggestion('Show me all available enterprise systems')" class="suggestion-chip bg-indigo-50 text-indigo-700 text-xs px-4 py-2 rounded-full border border-indigo-200 hover:bg-indigo-100"><i class="fas fa-th-large mr-1"></i> All Systems</button>
+<button onclick="useSuggestion('Tell me about the SIEM cybersecurity system architecture')" class="suggestion-chip bg-red-50 text-red-700 text-xs px-4 py-2 rounded-full border border-red-200 hover:bg-red-100"><i class="fas fa-shield-halved mr-1"></i> SIEM Architecture</button>
+<button onclick="useSuggestion('What is the tech stack for the digital payment system?')" class="suggestion-chip bg-green-50 text-green-700 text-xs px-4 py-2 rounded-full border border-green-200 hover:bg-green-100"><i class="fas fa-credit-card mr-1"></i> FinTech Stack</button>
+<button onclick="useSuggestion('Show me the development roadmap for the smart inventory system')" class="suggestion-chip bg-amber-50 text-amber-700 text-xs px-4 py-2 rounded-full border border-amber-200 hover:bg-amber-100"><i class="fas fa-road mr-1"></i> Roadmaps</button>
+<button onclick="useSuggestion('Compare the job matching platform with the training institute system')" class="suggestion-chip bg-purple-50 text-purple-700 text-xs px-4 py-2 rounded-full border border-purple-200 hover:bg-purple-100"><i class="fas fa-code-compare mr-1"></i> Compare</button>
+{% endblock %}

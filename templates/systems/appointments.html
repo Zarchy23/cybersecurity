@@ -1,0 +1,204 @@
+{% extends "systems/base_system.html" %}
+{% block title %}Appointment System{% endblock %}
+{% block nav_title %}<i class="fas fa-calendar-check text-sky-400 mr-1"></i> Appointment System{% endblock %}
+
+{% block header %}
+<div class="bg-gradient-to-r from-sky-700 to-blue-800 text-white px-4 py-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-extrabold">Smart Appointment Scheduling</h1>
+            <p class="text-sky-200 text-sm mt-1">AI-powered no-show prediction, doctor management, patient records</p>
+        </div>
+        <button onclick="document.getElementById('appt-modal').classList.add('active')" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm transition"><i class="fas fa-plus mr-1"></i> New Appointment</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="color"],
+textarea,
+select {
+    color: #111827 !important;
+    background-color: #ffffff !important;
+}
+
+label, h1, h2, h3, h4, h5, h6, p {
+    color: #111827 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af !important;
+}
+</style>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-sky-500">
+        <p class="text-xs text-gray-500">Today's Appointments</p><p class="text-2xl font-bold">{{ today_count }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-blue-500">
+        <p class="text-xs text-gray-500">Total Appointments</p><p class="text-2xl font-bold">{{ total_appointments }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-indigo-500">
+        <p class="text-xs text-gray-500">Doctors</p><p class="text-2xl font-bold">{{ total_doctors }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-violet-500">
+        <p class="text-xs text-gray-500">Patients</p><p class="text-2xl font-bold">{{ total_patients }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3">Status Distribution</h3>
+        <canvas id="statusChart" height="120"></canvas>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3"><i class="fas fa-user-md text-sky-500 mr-1"></i> Doctors</h3>
+        <div class="space-y-2">
+        {% for doc in doctors %}
+        <div class="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-sky-100 text-sky-700 rounded-full flex items-center justify-center text-xs font-bold">Dr</div>
+                <div><p class="text-sm font-medium text-gray-800">Dr. {{ doc.name }}</p><p class="text-xs text-gray-400">{{ doc.specialization }}</p></div>
+            </div>
+            <span class="text-xs text-gray-400">{{ doc.slot_duration }}min slots</span>
+        </div>
+        {% empty %}<p class="text-gray-400 text-sm text-center py-4">No doctors registered.</p>{% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="flex gap-4 border-b mb-4 text-sm">
+    <button onclick="showTab('upcoming')" class="tab-btn pb-2 tab-active text-sky-600" id="t-upcoming">Upcoming</button>
+    <button onclick="showTab('today')" class="tab-btn pb-2 text-gray-500" id="t-today">Today ({{ today_count }})</button>
+    <button onclick="showTab('recent')" class="tab-btn pb-2 text-gray-500" id="t-recent">All Recent</button>
+    <button onclick="showTab('patients')" class="tab-btn pb-2 text-gray-500" id="t-patients">Patients</button>
+</div>
+
+<div id="tab-upcoming" class="tab-panel">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">Patient</th><th class="px-4 py-3 text-left text-xs text-gray-500">Doctor</th><th class="px-4 py-3 text-left text-xs text-gray-500">Date</th><th class="px-4 py-3 text-left text-xs text-gray-500">Time</th><th class="px-4 py-3 text-left text-xs text-gray-500">Status</th><th class="px-4 py-3 text-left text-xs text-gray-500">No-Show Risk</th><th class="px-4 py-3 text-left text-xs text-gray-500">Actions</th></tr></thead>
+            <tbody>
+            {% for a in upcoming %}
+            <tr class="table-row border-t">
+                <td class="px-4 py-2 font-medium">{{ a.patient.name }}</td>
+                <td class="px-4 py-2 text-gray-600">Dr. {{ a.doctor.name }}</td>
+                <td class="px-4 py-2 text-gray-600">{{ a.date }}</td>
+                <td class="px-4 py-2 text-gray-600">{{ a.time|time:"H:i" }}</td>
+                <td class="px-4 py-2"><span class="badge {% if a.status == 'scheduled' %}bg-blue-100 text-blue-700{% elif a.status == 'confirmed' %}bg-green-100 text-green-700{% elif a.status == 'cancelled' %}bg-red-100 text-red-700{% else %}bg-gray-100 text-gray-600{% endif %}">{{ a.status }}</span></td>
+                <td class="px-4 py-2">
+                    <div class="flex items-center gap-2"><div class="w-16 bg-gray-200 rounded-full h-2"><div class="h-2 rounded-full {% if a.no_show_risk > 0.4 %}bg-red-500{% elif a.no_show_risk > 0.2 %}bg-yellow-500{% else %}bg-green-500{% endif %}" style="width:{{ a.no_show_risk|floatformat:0 }}%"></div></div><span class="text-xs">{{ a.no_show_risk|floatformat:0 }}%</span></div>
+                </td>
+                <td class="px-4 py-2">
+                    <div class="flex gap-1">
+                        <button onclick="updateAppt('{{ a.id }}','confirmed')" class="text-xs bg-green-50 text-green-700 px-2 py-1 rounded hover:bg-green-100">Confirm</button>
+                        <button onclick="updateAppt('{{ a.id }}','cancelled')" class="text-xs bg-red-50 text-red-700 px-2 py-1 rounded hover:bg-red-100">Cancel</button>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">No upcoming appointments.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-today" class="tab-panel hidden">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">Patient</th><th class="px-4 py-3 text-left text-xs text-gray-500">Doctor</th><th class="px-4 py-3 text-left text-xs text-gray-500">Time</th><th class="px-4 py-3 text-left text-xs text-gray-500">Reason</th><th class="px-4 py-3 text-left text-xs text-gray-500">Status</th></tr></thead>
+            <tbody>
+            {% for a in appointments_today %}
+            <tr class="table-row border-t"><td class="px-4 py-2 font-medium">{{ a.patient.name }}</td><td class="px-4 py-2 text-gray-600">Dr. {{ a.doctor.name }}</td><td class="px-4 py-2">{{ a.time|time:"H:i" }}</td><td class="px-4 py-2 text-gray-500">{{ a.reason }}</td><td class="px-4 py-2"><span class="badge bg-blue-100 text-blue-700">{{ a.status }}</span></td></tr>
+            {% empty %}<tr><td colspan="5" class="px-4 py-8 text-center text-gray-400">No appointments today.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-recent" class="tab-panel hidden">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">Patient</th><th class="px-4 py-3 text-left text-xs text-gray-500">Doctor</th><th class="px-4 py-3 text-left text-xs text-gray-500">Date</th><th class="px-4 py-3 text-left text-xs text-gray-500">Status</th><th class="px-4 py-3 text-left text-xs text-gray-500">Risk</th></tr></thead>
+            <tbody>
+            {% for a in recent %}
+            <tr class="table-row border-t"><td class="px-4 py-2 font-medium">{{ a.patient.name }}</td><td class="px-4 py-2 text-gray-600">Dr. {{ a.doctor.name }}</td><td class="px-4 py-2 text-gray-600">{{ a.date }}</td><td class="px-4 py-2"><span class="badge {% if a.status == 'completed' %}bg-green-100 text-green-700{% elif a.status == 'no_show' %}bg-red-100 text-red-700{% else %}bg-gray-100 text-gray-600{% endif %}">{{ a.status }}</span></td><td class="px-4 py-2 text-xs">{{ a.no_show_risk|floatformat:0 }}%</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-patients" class="tab-panel hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for p in patients %}
+    <div class="bg-white rounded-xl shadow-sm border p-4">
+        <h4 class="font-bold text-gray-800 text-sm mb-1">{{ p.name }}</h4>
+        <p class="text-xs text-gray-500"><i class="fas fa-envelope mr-1"></i>{{ p.email }}</p>
+        <p class="text-xs text-gray-500"><i class="fas fa-phone mr-1"></i>{{ p.phone }}</p>
+        {% if p.insurance_provider %}<p class="text-xs text-gray-400 mt-1"><i class="fas fa-shield mr-1"></i>{{ p.insurance_provider }}</p>{% endif %}
+    </div>
+    {% empty %}<div class="col-span-3 text-center text-gray-400 py-8">No patients registered.</div>{% endfor %}
+    </div>
+</div>
+
+<!-- New Appointment Modal -->
+<div id="appt-modal" class="modal-bg items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4">
+        <h3 class="font-bold text-lg mb-4">Schedule Appointment</h3>
+        <select id="ap-doc" class="w-full border rounded-lg px-3 py-2 text-sm mb-3">{% for d in doctors %}<option value="{{ d.id }}">Dr. {{ d.name }} ({{ d.specialization }})</option>{% endfor %}</select>
+        <select id="ap-pat" class="w-full border rounded-lg px-3 py-2 text-sm mb-3">{% for p in patients %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
+        <input id="ap-date" type="date" class="w-full border rounded-lg px-3 py-2 text-sm mb-3">
+        <input id="ap-time" type="time" class="w-full border rounded-lg px-3 py-2 text-sm mb-3">
+        <input id="ap-reason" class="w-full border rounded-lg px-3 py-2 text-sm mb-4" placeholder="Reason for visit">
+        <div class="flex gap-3">
+            <button onclick="createAppt()" class="flex-1 bg-sky-600 text-white py-2 rounded-lg text-sm hover:bg-sky-700">Schedule</button>
+            <button onclick="document.getElementById('appt-modal').classList.remove('active')" class="px-4 py-2 bg-gray-200 rounded-lg text-sm">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Navigation Grid -->
+<div class="bg-white rounded-xl shadow-sm border p-5 mb-6" id="feature-nav-grid">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-bold text-gray-700"><i class="fas fa-th-large mr-2 text-gray-400"></i>All Appointment Scheduling Features (40)</h3>
+<input type="text" id="featureSearch" placeholder="Search features..." class="border rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-300 focus:outline-none" oninput="document.querySelectorAll('#feature-nav-grid a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+<a href="/systems/appointments/patient_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-user text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Patient Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Dashboard</span></div></a><a href="/systems/appointments/appointment_booking/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-calendar-plus text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Book Appointment</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/doctor_directory/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-user-doctor text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Doctor Directory</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/doctor_profile/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-id-card-clip text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Doctor Profile</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/appointments/calendar_view/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-calendar-days text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Calendar View</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/appointments/video_consultation/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-video text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Video Consultation</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-700">Detail View</span></div></a><a href="/systems/appointments/prescriptions/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-prescription-bottle-medical text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Prescriptions</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/medical_records/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-file-medical text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Medical Records</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/document_upload/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-file-arrow-up text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Document Upload</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/family_accounts/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-people-roof text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Family Accounts</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/insurance_verification/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-shield-check text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Insurance Verification</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/waitlist/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-list-ol text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Waitlist Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/doctor_workflow/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-stethoscope text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Doctor Workflow</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/dynamic_scheduling/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-gears text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Dynamic Scheduling</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/prescription_writer/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-pen-fancy text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Prescription Writer</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/voice_notes/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-rose-300 hover:bg-rose-50 transition"><div class="bg-rose-100 p-2 rounded-lg group-hover:bg-rose-200 transition"><i class="fas fa-microphone text-rose-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Voice Notes</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/ai_scheduler/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-brain text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">AI Scheduler</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/appointments/no_show_prediction/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-chart-line text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">No-Show Prediction</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/appointments/priority_booking/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-star text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Priority Booking</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/secure_messaging/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-lock text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Secure Messaging</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/symptom_checker/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-pink-300 hover:bg-pink-50 transition"><div class="bg-pink-100 p-2 rounded-lg group-hover:bg-pink-200 transition"><i class="fas fa-heart-pulse text-pink-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Symptom Checker</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/multi_hospital_sync/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-hospital text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Multi-Hospital Sync</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/appointments/payment_checkout/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-credit-card text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Payment Checkout</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/subscription_plans/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-tags text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Subscription Plans</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/refund_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-money-bill-transfer text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Refund Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/hospital_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-hospital text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Hospital Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Dashboard</span></div></a><a href="/systems/appointments/resource_analytics/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-chart-pie text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Resource Analytics</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/appointments/staff_workload/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-users-gear text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Staff Workload</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/appointments/queue_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-people-line text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Queue Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/appointments/clinical_decision_support/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-brain text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Clinical Decision Support</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/referral_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-share text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Referral Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/prior_auth_workflow/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-file-signature text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Prior Authorization</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/bulk_scheduling/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition"><div class="bg-gray-100 p-2 rounded-lg group-hover:bg-gray-200 transition"><i class="fas fa-file-csv text-gray-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Bulk Scheduling</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/satisfaction_survey/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-yellow-300 hover:bg-yellow-50 transition"><div class="bg-yellow-100 p-2 rounded-lg group-hover:bg-yellow-200 transition"><i class="fas fa-face-smile text-yellow-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Satisfaction Survey</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/appointments/reminder_settings/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-bell text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Reminder Settings</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/consent_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-file-contract text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Consent Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/appointments/hipaa_compliance/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-shield-check text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">HIPAA Compliance</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/appointments/data_encryption/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-lock text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Data Encryption</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/role_access/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-user-shield text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Role-Based Access</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/appointments/integration_gateway/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-plug-circle-check text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Integration Gateway</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a>
+</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+const statusData = JSON.parse('{{ status_counts|safe }}');
+new Chart(document.getElementById('statusChart'), {type:'doughnut', data:{labels:Object.keys(statusData), datasets:[{data:Object.values(statusData), backgroundColor:['#3b82f6','#22c55e','#8b5cf6','#10b981','#ef4444','#6b7280']}]}, options:{responsive:true, plugins:{legend:{position:'bottom'}}}});
+
+function showTab(name){
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('tab-active','text-sky-600');b.classList.add('text-gray-500')});
+    document.getElementById('tab-'+name).classList.remove('hidden');
+    document.getElementById('t-'+name).classList.add('tab-active','text-sky-600');
+    document.getElementById('t-'+name).classList.remove('text-gray-500');
+}
+function createAppt(){
+    api('/systems/appointments/api/create/',{doctor_id:document.getElementById('ap-doc').value,patient_id:document.getElementById('ap-pat').value,date:document.getElementById('ap-date').value,time:document.getElementById('ap-time').value,reason:document.getElementById('ap-reason').value})
+    .then(d=>{showToast('Appointment scheduled! No-show risk: '+(d.no_show_risk*100).toFixed(0)+'%');document.getElementById('appt-modal').classList.remove('active');setTimeout(()=>location.reload(),1000)});
+}
+function updateAppt(id,status){
+    api('/systems/appointments/api/'+id+'/update/',{status:status})
+    .then(d=>{showToast('Status: '+d.status);setTimeout(()=>location.reload(),800)});
+}
+{% endblock %}
+

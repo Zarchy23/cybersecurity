@@ -1,0 +1,10 @@
+name: enterprise-platform
+metadata:
+  template: enterprise-platform@0.0.1
+services:
+  web:
+    project: .
+    language: py
+    host: containerapp
+    docker:
+      path: ./Dockerfile

@@ -1,0 +1,252 @@
+{% extends "systems/base_system.html" %}
+{% block title %}Smart Inventory{% endblock %}
+{% block nav_title %}<i class="fas fa-boxes-stacked text-amber-400 mr-1"></i> Smart Inventory{% endblock %}
+
+{% block header %}
+<div class="bg-gradient-to-r from-amber-700 to-orange-800 text-white px-4 py-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-extrabold">Smart Inventory & IoT Management</h1>
+            <p class="text-amber-200 text-sm mt-1">Real-time stock tracking, IoT sensors, supplier management</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="document.getElementById('product-modal').classList.add('active')" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm transition"><i class="fas fa-plus mr-1"></i> Add Product</button>
+            <button onclick="document.getElementById('move-modal').classList.add('active')" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm transition"><i class="fas fa-exchange-alt mr-1"></i> Stock Move</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="color"],
+textarea,
+select {
+    color: #111827 !important;
+    background-color: #ffffff !important;
+}
+
+label, h1, h2, h3, h4, h5, h6, p {
+    color: #111827 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af !important;
+}
+</style>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-amber-500">
+        <p class="text-xs text-gray-500">Products</p><p class="text-2xl font-bold">{{ total_products }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-red-500">
+        <p class="text-xs text-gray-500">Low Stock</p><p class="text-2xl font-bold text-red-600">{{ low_stock_count }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-green-500">
+        <p class="text-xs text-gray-500">Total Value</p><p class="text-2xl font-bold">${{ total_value|floatformat:0 }}</p>
+    </div>
+    <div class="stat-card bg-white rounded-xl p-4 border-l-4 border-blue-500">
+        <p class="text-xs text-gray-500">Warehouses</p><p class="text-2xl font-bold">{{ warehouses|length }}</p>
+    </div>
+</div>
+
+<!-- Sensor Alerts -->
+{% if sensor_alerts %}
+<div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+    <h3 class="font-bold text-red-700 text-sm mb-2"><i class="fas fa-exclamation-triangle mr-1"></i> IoT Sensor Alerts</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+    {% for s in sensor_alerts %}
+    <div class="bg-white rounded-lg p-3 border border-red-100">
+        <p class="font-medium text-sm text-red-700">{{ s.name }}</p>
+        <p class="text-xs text-gray-500">{{ s.sensor_type }} — Value: {{ s.current_value }} {{ s.unit }}</p>
+        <p class="text-xs text-red-500">Threshold: {{ s.threshold_min|default:"—" }} – {{ s.threshold_max|default:"—" }}</p>
+    </div>
+    {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3">Category Distribution</h3>
+        <canvas id="catChart" height="160"></canvas>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <h3 class="font-bold text-gray-700 mb-3"><i class="fas fa-satellite-dish text-blue-500 mr-1"></i> IoT Sensors</h3>
+        <div class="space-y-2 max-h-64 overflow-y-auto">
+        {% for s in sensors %}
+        <div class="flex items-center justify-between p-2 rounded-lg {% if s.is_alert %}bg-red-50{% else %}bg-gray-50{% endif %}">
+            <div>
+                <p class="text-xs font-medium text-gray-700">{{ s.name }}</p>
+                <p class="text-xs text-gray-400">{{ s.location_detail }}</p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm font-bold {% if s.is_alert %}text-red-600{% else %}text-gray-700{% endif %}">{{ s.current_value }} {{ s.unit }}</p>
+                <span class="text-xs {% if s.is_online %}text-green-500{% else %}text-red-500{% endif %}">{% if s.is_online %}Online{% else %}Offline{% endif %}</span>
+            </div>
+        </div>
+        {% empty %}<p class="text-gray-400 text-sm text-center py-4">No sensors.</p>{% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="flex gap-4 border-b mb-4 text-sm">
+    <button onclick="showTab('products')" class="tab-btn pb-2 tab-active text-amber-600" id="t-products">Products</button>
+    <button onclick="showTab('lowstock')" class="tab-btn pb-2 text-gray-500" id="t-lowstock">Low Stock ({{ low_stock_count }})</button>
+    <button onclick="showTab('movements')" class="tab-btn pb-2 text-gray-500" id="t-movements">Stock Movements</button>
+    <button onclick="showTab('suppliers')" class="tab-btn pb-2 text-gray-500" id="t-suppliers">Suppliers</button>
+</div>
+
+<div id="tab-products" class="tab-panel">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">SKU</th><th class="px-4 py-3 text-left text-xs text-gray-500">Product</th><th class="px-4 py-3 text-left text-xs text-gray-500">Category</th><th class="px-4 py-3 text-left text-xs text-gray-500">Qty</th><th class="px-4 py-3 text-left text-xs text-gray-500">Reorder</th><th class="px-4 py-3 text-left text-xs text-gray-500">Price</th><th class="px-4 py-3 text-left text-xs text-gray-500">Status</th></tr></thead>
+            <tbody>
+            {% for p in products %}
+            <tr class="table-row border-t">
+                <td class="px-4 py-2 font-mono text-xs text-gray-500">{{ p.sku }}</td>
+                <td class="px-4 py-2 font-medium text-gray-800">{{ p.name }}</td>
+                <td class="px-4 py-2 text-gray-600">{{ p.category }}</td>
+                <td class="px-4 py-2 font-bold {% if p.quantity <= p.reorder_level %}text-red-600{% else %}text-gray-800{% endif %}">{{ p.quantity }}</td>
+                <td class="px-4 py-2 text-gray-400">{{ p.reorder_level }}</td>
+                <td class="px-4 py-2 text-gray-600">${{ p.unit_price }}</td>
+                <td class="px-4 py-2"><span class="badge {% if p.stock_status == 'out_of_stock' %}bg-red-100 text-red-700{% elif p.stock_status == 'low_stock' %}bg-yellow-100 text-yellow-700{% else %}bg-green-100 text-green-700{% endif %}">{{ p.stock_status }}</span></td>
+            </tr>
+            {% empty %}<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">No products.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-lowstock" class="tab-panel hidden">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">SKU</th><th class="px-4 py-3 text-left text-xs text-gray-500">Product</th><th class="px-4 py-3 text-left text-xs text-gray-500">Qty</th><th class="px-4 py-3 text-left text-xs text-gray-500">Reorder Level</th><th class="px-4 py-3 text-left text-xs text-gray-500">Deficit</th></tr></thead>
+            <tbody>
+            {% for p in low_stock %}
+            <tr class="table-row border-t bg-red-50/50">
+                <td class="px-4 py-2 font-mono text-xs">{{ p.sku }}</td>
+                <td class="px-4 py-2 font-medium text-gray-800">{{ p.name }}</td>
+                <td class="px-4 py-2 font-bold text-red-600">{{ p.quantity }}</td>
+                <td class="px-4 py-2 text-gray-500">{{ p.reorder_level }}</td>
+                <td class="px-4 py-2 font-bold text-red-600">-{{ p.reorder_level|add:p.quantity|default:"?" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="px-4 py-8 text-center text-green-600"><i class="fas fa-check-circle mr-1"></i> All stock levels are healthy!</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-movements" class="tab-panel hidden">
+    <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs text-gray-500">Product</th><th class="px-4 py-3 text-left text-xs text-gray-500">Type</th><th class="px-4 py-3 text-left text-xs text-gray-500">Qty</th><th class="px-4 py-3 text-left text-xs text-gray-500">Reference</th><th class="px-4 py-3 text-left text-xs text-gray-500">Time</th></tr></thead>
+            <tbody>
+            {% for m in movements %}
+            <tr class="table-row border-t">
+                <td class="px-4 py-2 font-medium">{{ m.product.name }}</td>
+                <td class="px-4 py-2"><span class="badge {% if m.movement_type == 'in' %}bg-green-100 text-green-700{% elif m.movement_type == 'out' %}bg-red-100 text-red-700{% else %}bg-blue-100 text-blue-700{% endif %}">{{ m.movement_type }}</span></td>
+                <td class="px-4 py-2 font-bold">{{ m.quantity }}</td>
+                <td class="px-4 py-2 text-gray-500">{{ m.reference|default:"—" }}</td>
+                <td class="px-4 py-2 text-gray-400 text-xs">{{ m.timestamp|timesince }} ago</td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="px-4 py-8 text-center text-gray-400">No movements recorded.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-suppliers" class="tab-panel hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {% for s in suppliers %}
+    <div class="bg-white rounded-xl shadow-sm border p-4">
+        <h4 class="font-bold text-gray-800 mb-1">{{ s.name }}</h4>
+        <p class="text-xs text-gray-500"><i class="fas fa-envelope mr-1"></i>{{ s.email }}</p>
+        <div class="flex items-center gap-4 mt-2">
+            <span class="text-xs"><i class="fas fa-star text-yellow-400 mr-1"></i>{{ s.rating }}/5.0</span>
+            <span class="text-xs"><i class="fas fa-truck text-blue-400 mr-1"></i>{{ s.on_time_delivery_pct }}% on-time</span>
+        </div>
+    </div>
+    {% empty %}<div class="col-span-2 text-center text-gray-400 py-8">No suppliers.</div>{% endfor %}
+    </div>
+</div>
+
+<!-- Add Product Modal -->
+<div id="product-modal" class="modal-bg items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4">
+        <h3 class="font-bold text-lg mb-4">Add Product</h3>
+        <input id="p-name" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" placeholder="Product name">
+        <input id="p-cat" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" placeholder="Category">
+        <div class="grid grid-cols-2 gap-3 mb-3">
+            <input id="p-price" type="number" step="0.01" class="border rounded-lg px-3 py-2 text-sm" placeholder="Unit price">
+            <input id="p-cost" type="number" step="0.01" class="border rounded-lg px-3 py-2 text-sm" placeholder="Cost price">
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+            <input id="p-qty" type="number" class="border rounded-lg px-3 py-2 text-sm" placeholder="Quantity" value="0">
+            <input id="p-reorder" type="number" class="border rounded-lg px-3 py-2 text-sm" placeholder="Reorder level" value="10">
+        </div>
+        <div class="flex gap-3">
+            <button onclick="addProduct()" class="flex-1 bg-amber-600 text-white py-2 rounded-lg text-sm hover:bg-amber-700">Add Product</button>
+            <button onclick="document.getElementById('product-modal').classList.remove('active')" class="px-4 py-2 bg-gray-200 rounded-lg text-sm">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Move Modal -->
+<div id="move-modal" class="modal-bg items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4">
+        <h3 class="font-bold text-lg mb-4">Stock Movement</h3>
+        <select id="m-product" class="w-full border rounded-lg px-3 py-2 text-sm mb-3">{% for p in products %}<option value="{{ p.id }}">{{ p.sku }} — {{ p.name }} ({{ p.quantity }})</option>{% endfor %}</select>
+        <select id="m-type" class="w-full border rounded-lg px-3 py-2 text-sm mb-3"><option value="in">Stock In</option><option value="out">Stock Out</option><option value="adjustment">Adjustment</option></select>
+        <input id="m-qty" type="number" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" placeholder="Quantity">
+        <input id="m-ref" class="w-full border rounded-lg px-3 py-2 text-sm mb-4" placeholder="Reference (optional)">
+        <div class="flex gap-3">
+            <button onclick="stockMove()" class="flex-1 bg-blue-600 text-white py-2 rounded-lg text-sm hover:bg-blue-700">Process</button>
+            <button onclick="document.getElementById('move-modal').classList.remove('active')" class="px-4 py-2 bg-gray-200 rounded-lg text-sm">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Navigation Grid -->
+<div class="bg-white rounded-xl shadow-sm border p-5 mb-6" id="feature-nav-grid">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-bold text-gray-700"><i class="fas fa-th-large mr-2 text-gray-400"></i>All Smart Inventory Features (40)</h3>
+<input type="text" id="featureSearch" placeholder="Search features..." class="border rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-300 focus:outline-none" oninput="document.querySelectorAll('#feature-nav-grid a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+<a href="/systems/inventory/inventory_dashboard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-gauge-high text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Inventory Dashboard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Dashboard</span></div></a><a href="/systems/inventory/products_catalog/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-box-open text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Products Catalog</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/stock_levels/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-chart-bar text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Stock Levels</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/inventory/batch_tracking/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-barcode text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Batch Tracking</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/serial_numbers/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition"><div class="bg-gray-100 p-2 rounded-lg group-hover:bg-gray-200 transition"><i class="fas fa-hashtag text-gray-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Serial Numbers</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/multi_location/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-warehouse text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Multi-Location</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/inventory/demand_forecast/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-chart-line text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Demand Forecast</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/inventory/dynamic_pricing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-tags text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Dynamic Pricing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/inventory/reorder_levels/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-arrows-rotate text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Reorder Levels</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/inventory/supplier_portal/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-handshake text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Supplier Portal</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/rfq_automation/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-file-invoice text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">RFQ Automation</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/contract_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-file-contract text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Contract Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/supplier_scorecard/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-chart-column text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Supplier Scorecard</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/inventory/smart_shelves/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-weight-scale text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Smart Shelves</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/inventory/environmental_sensors/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-temperature-half text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Environmental Sensors</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/inventory/iot_alerts/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition"><div class="bg-orange-100 p-2 rounded-lg group-hover:bg-orange-200 transition"><i class="fas fa-bell text-orange-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">IoT Alerts</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/inventory/warehouse_layout/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-map text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Warehouse Layout</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/inventory/route_optimization/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-route text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Route Optimization</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/inventory/digital_twin/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-cube text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Digital Twin</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/inventory/computer_vision_count/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-camera text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Vision Counting</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/inventory/blockchain_provenance/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-link text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Blockchain Provenance</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/lot_traceability/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition"><div class="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition"><i class="fas fa-sitemap text-teal-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Lot Traceability</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/cross_docking/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-truck-ramp-box text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Cross-Docking</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/rfid_gate/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50 transition"><div class="bg-cyan-100 p-2 rounded-lg group-hover:bg-cyan-200 transition"><i class="fas fa-tower-broadcast text-cyan-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">RFID Gate</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/inventory/returns_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-rose-300 hover:bg-rose-50 transition"><div class="bg-rose-100 p-2 rounded-lg group-hover:bg-rose-200 transition"><i class="fas fa-rotate-left text-rose-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Returns Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/waste_marketplace/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-recycle text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Waste Marketplace</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/cost_tracking/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-calculator text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Cost Tracking</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/inventory/profit_margin/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50 transition"><div class="bg-emerald-100 p-2 rounded-lg group-hover:bg-emerald-200 transition"><i class="fas fa-chart-pie text-emerald-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Profit Margin</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/inventory/accounting_integration/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-slate-300 hover:bg-slate-50 transition"><div class="bg-slate-100 p-2 rounded-lg group-hover:bg-slate-200 transition"><i class="fas fa-file-invoice-dollar text-slate-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Accounting Integration</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/inventory/theft_detection/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-user-secret text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Theft Detection</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">Monitoring</span></div></a><a href="/systems/inventory/approval_workflows/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition"><div class="bg-indigo-100 p-2 rounded-lg group-hover:bg-indigo-200 transition"><i class="fas fa-check-to-slot text-indigo-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Approval Workflows</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/audit_logs_inventory/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition"><div class="bg-gray-100 p-2 rounded-lg group-hover:bg-gray-200 transition"><i class="fas fa-clipboard-list text-gray-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Audit Logs</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/cycle_counting/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition"><div class="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition"><i class="fas fa-list-check text-blue-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Cycle Counting</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/voice_picking/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-rose-300 hover:bg-rose-50 transition"><div class="bg-rose-100 p-2 rounded-lg group-hover:bg-rose-200 transition"><i class="fas fa-microphone text-rose-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Voice Picking</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/inventory/automated_discounts/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition"><div class="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition"><i class="fas fa-percent text-green-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Automated Discounts</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/inventory/dropship_integration/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-sky-300 hover:bg-sky-50 transition"><div class="bg-sky-100 p-2 rounded-lg group-hover:bg-sky-200 transition"><i class="fas fa-truck text-sky-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Dropship Integration</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Configuration</span></div></a><a href="/systems/inventory/demand_sensing/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300 hover:bg-violet-50 transition"><div class="bg-violet-100 p-2 rounded-lg group-hover:bg-violet-200 transition"><i class="fas fa-brain text-violet-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Demand Sensing</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/inventory/recall_management/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition"><div class="bg-red-100 p-2 rounded-lg group-hover:bg-red-200 transition"><i class="fas fa-triangle-exclamation text-red-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Recall Management</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a><a href="/systems/inventory/inventory_optimization/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition"><div class="bg-purple-100 p-2 rounded-lg group-hover:bg-purple-200 transition"><i class="fas fa-wand-magic-sparkles text-purple-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Inventory Optimization</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Analytics</span></div></a><a href="/systems/inventory/reconciliation/" class="group flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-amber-300 hover:bg-amber-50 transition"><div class="bg-amber-100 p-2 rounded-lg group-hover:bg-amber-200 transition"><i class="fas fa-scale-balanced text-amber-600 text-sm"></i></div><div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">Reconciliation</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">Management</span></div></a>
+</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+const catData = JSON.parse('{{ category_data|safe }}');
+new Chart(document.getElementById('catChart'), {type:'bar', data:{labels:catData.map(c=>c.category), datasets:[{label:'Products',data:catData.map(c=>c.count),backgroundColor:'#f59e0b'},{label:'Total Qty',data:catData.map(c=>c.total_qty),backgroundColor:'#3b82f6'}]}, options:{responsive:true}});
+
+function showTab(name){
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('tab-active','text-amber-600');b.classList.add('text-gray-500')});
+    document.getElementById('tab-'+name).classList.remove('hidden');
+    document.getElementById('t-'+name).classList.add('tab-active','text-amber-600');
+    document.getElementById('t-'+name).classList.remove('text-gray-500');
+}
+function addProduct(){
+    api('/systems/inventory/api/product/add/',{name:document.getElementById('p-name').value,category:document.getElementById('p-cat').value,unit_price:parseFloat(document.getElementById('p-price').value)||0,cost_price:parseFloat(document.getElementById('p-cost').value)||0,quantity:parseInt(document.getElementById('p-qty').value)||0,reorder_level:parseInt(document.getElementById('p-reorder').value)||10})
+    .then(d=>{showToast('Product added: '+d.sku);document.getElementById('product-modal').classList.remove('active');setTimeout(()=>location.reload(),1000)});
+}
+function stockMove(){
+    api('/systems/inventory/api/stock-move/',{product_id:document.getElementById('m-product').value,movement_type:document.getElementById('m-type').value,quantity:parseInt(document.getElementById('m-qty').value)||0,reference:document.getElementById('m-ref').value})
+    .then(d=>{showToast(d.product+': qty='+d.new_quantity+' ('+d.status+')');document.getElementById('move-modal').classList.remove('active');setTimeout(()=>location.reload(),1000)});
+}
+{% endblock %}

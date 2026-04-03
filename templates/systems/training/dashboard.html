@@ -1,0 +1,396 @@
+{%  extends "systems/base_system.html" %}
+
+{% block title %}Training Dashboard - Enterprise Platform{% endblock %}
+{% block sidebar_icon %}ri-graduation-cap-line{% endblock %}
+{% block sidebar_color %}text-cyan-400{% endblock %}
+{% block sidebar_title %}Training{% endblock %}
+{% block sidebar_subtitle %}  Learning Management System{% endblock %}
+
+{% block header_title %}Training{% endblock %}
+{% block header_title_color %}text-cyan-400{% endblock %}
+{% block header_subtitle %}Learning Management System{% endblock %}
+
+{% block sidebar_nav %}
+            <!-- Dashboard Link -->
+            <a href="/systems/training/" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-700 nav-link transition group">
+                <i class="ri-dashboard-line group-hover:text-purple-400 transition"></i>
+                <span>Dashboard</span>
+                <span class="ml-auto text-xs bg-purple-600 px-2 py-1 rounded">Main</span>
+            </a>
+            
+            <!-- Separator -->
+            <div class="my-2 border-t border-gray-700"></div>
+            
+            <!-- Features Section -->
+            <div class="text-xs uppercase text-gray-500 font-semibold px-3 py-2">Features</div>
+            <div class="space-y-1">
+                <a href="/systems/training/affiliate-marketing/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Affiliate Marketing</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/alumni-tracking/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Alumni Tracking</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/analytics-academic/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Analytics Academic</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/badge-issuer/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Badge Issuer</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/certificate-viewer/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Certificate Viewer</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/conflict-detection/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Conflict Detection</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/course-builder/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Course Builder</span>
+                </a>
+                <a href="/systems/training/course-bundles/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Course Bundles</span>
+                </a>
+                <a href="/systems/training/course-catalog/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Course Catalog</span>
+                </a>
+                <a href="/systems/training/course-player/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Course Player</span>
+                </a>
+                <a href="/systems/training/course-reviews/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Course Reviews</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/crm-leads/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Crm Leads</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/discussion-forum-course/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Discussion Forum Course</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/exam-proctoring/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Exam Proctoring</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/gamification/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Gamification</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/gradebook/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Gradebook</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/instructor-dashboard/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Instructor Dashboard</span>
+                </a>
+                <a href="/systems/training/instructor-support/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Instructor Support</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/lead-conversion/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Lead Conversion</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/learning-recommender/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Learning Recommender</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/leave-management/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Leave Management</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/live-classroom/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Live Classroom</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/marketing-campaigns/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Marketing Campaigns</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/payroll-integration/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Payroll Integration</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/peer-grading/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Peer Grading</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/prerequisites-check/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Prerequisites Check</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/qr-certificate/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Qr Certificate</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/quiz-engine/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Quiz Engine</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/randomized-questions/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Randomized Questions</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/scorm-import/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Scorm Import</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/spaced-repetition/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Spaced Repetition</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/staff-performance/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Staff Performance</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/student-dashboard/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Student Dashboard</span>
+                </a>
+                <a href="/systems/training/student-progress/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Student Progress</span>
+                </a>
+                <a href="/systems/training/student-retention/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Student Retention</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/timetable-optimizer/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Timetable Optimizer</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/verify-certificate/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Verify Certificate</span>
+                </a>
+            </div>
+            <div class="space-y-1">
+                <a href="/systems/training/waitlist-autoenroll/" class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 nav-link transition text-sm">
+                    <i class="ri-arrow-right-s-line text-gray-500"></i>
+                    <span>Waitlist Autoenroll</span>
+                </a>
+            </div>
+
+{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-red-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">Critical</p>
+                <p class="text-3xl font-bold mt-2">{{ critical_count|default:"7" }}</p>
+            </div>
+            <i class="ri-error-warning-line text-3xl text-red-500"></i>
+        </div>
+        <div class="mt-4 text-sm text-red-400">↑ 2 from last hour</div>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-orange-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">High Priority</p>
+                <p class="text-3xl font-bold mt-2">{{ high_count|default:"23" }}</p>
+            </div>
+            <i class="ri-alert-line text-3xl text-orange-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-yellow-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">Medium</p>
+                <p class="text-3xl font-bold mt-2">{{ medium_count|default:"45" }}</p>
+            </div>
+            <i class="ri-information-line text-3xl text-yellow-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-blue-500 stat-card">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-gray-400 text-sm">Total Items (24h)</p>
+                <p class="text-3xl font-bold mt-2">{{ total_count|default:"1,247" }}</p>
+            </div>
+            <i class="ri-database-line text-3xl text-blue-500"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+    <div class="bg-gray-800 rounded-lg p-4">
+        <h3 class="text-lg font-bold mb-4">Activity Trends (Last 7 Days)</h3>
+        <canvas id="trendChart" height="120"></canvas>
+    </div>
+    
+    <div class="bg-gray-800 rounded-lg p-4">
+        <h3 class="text-lg font-bold mb-4">Distribution</h3>
+        <canvas id="distributionChart" height="120"></canvas>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<div class="bg-gray-800 rounded-lg p-4">
+    <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold">Recent Activity</h3>
+        <button onclick="showToast('Feature coming soon')" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-sm transition">
+            <i class="ri-download-cloud-line mr-2"></i>Export
+        </button>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="border-b border-gray-700">
+                <tr class="text-left text-gray-400">
+                    <th class="pb-3">Type</th>
+                    <th class="pb-3">Description</th>
+                    <th class="pb-3">Status</th>
+                    <th class="pb-3">Time</th>
+                    <th class="pb-3">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="border-b border-gray-800 hover:bg-gray-700/50 transition">
+                    <td class="py-3"><span class="bg-red-500 text-xs px-2 py-1 rounded">ALERT</span></td>
+                    <td>Critical Event Detected</td>
+                    <td><span class="text-yellow-400">Investigating</span></td>
+                    <td>2 min ago</td>
+                    <td><a href="#" class="text-purple-400 hover:text-purple-300">View →</a></td>
+                </tr>
+                <tr class="border-b border-gray-800 hover:bg-gray-700/50 transition">
+                    <td class="py-3"><span class="bg-orange-500 text-xs px-2 py-1 rounded">WARNING</span></td>
+                    <td>Unusual Activity</td>
+                    <td><span class="text-blue-400">Monitoring</span></td>
+                    <td>15 min ago</td>
+                    <td><a href="#" class="text-purple-400 hover:text-purple-300">View →</a></td>
+                </tr>
+                <tr class="border-b border-gray-800 hover:bg-gray-700/50 transition">
+                    <td class="py-3"><span class="bg-yellow-500 text-xs px-2 py-1 rounded">INFO</span></td>
+                    <td>System Update Completed</td>
+                    <td><span class="text-green-400">Resolved</span></td>
+                    <td>1 hour ago</td>
+                    <td><a href="#" class="text-purple-400 hover:text-purple-300">View →</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Trend Chart
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Activity',
+                data: [65, 78, 70, 81, 95, 67, 73],
+                borderColor: '#8b5cf6',
+                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af' } } },
+            scales: { 
+                y: { ticks: { color: '#9ca3af' } },
+                x: { ticks: { color: '#9ca3af' } }
+            }
+        }
+    });
+    
+    // Distribution Chart
+    const distCtx = document.getElementById('distributionChart').getContext('2d');
+    new Chart(distCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Critical', 'High', 'Medium', 'Low'],
+            datasets: [{
+                data: [7, 23, 45, 25],
+                backgroundColor: ['#ef4444', '#f97316', '#eab308', '#3b82f6'],
+                borderColor: '#1f2937'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af' } } }
+        }
+    });
+</script>
+{% endblock %}
+
+

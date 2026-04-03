@@ -1,0 +1,20 @@
+{% extends "base_chat.html" %}
+{% block title %}Student Helpdesk{% endblock %}
+{% block primary_color %}#7c3aed{% endblock %}
+{% block primary_light %}#ede9fe{% endblock %}
+{% block gradient %}linear-gradient(135deg,#7c3aed,#4f46e5){% endblock %}
+{% block nav_icon %}fa-graduation-cap{% endblock %}
+{% block nav_title %}Student Helpdesk{% endblock %}
+{% block welcome_icon %}fa-graduation-cap{% endblock %}
+{% block welcome_title %}Student Helpdesk{% endblock %}
+{% block welcome_desc %}I'm here to help with academic questions, course registration, campus resources, financial aid, and administrative processes.{% endblock %}
+{% block input_placeholder %}Ask about courses, campus resources, or academic policies...{% endblock %}
+{% block chat_type %}student{% endblock %}
+
+{% block suggestions %}
+<button onclick="useSuggestion('How do I register for classes?')" class="suggestion-chip bg-purple-50 text-purple-700 text-xs px-4 py-2 rounded-full border border-purple-200 hover:bg-purple-100"><i class="fas fa-pen-to-square mr-1"></i> Registration</button>
+<button onclick="useSuggestion('What are the library hours and locations?')" class="suggestion-chip bg-blue-50 text-blue-700 text-xs px-4 py-2 rounded-full border border-blue-200 hover:bg-blue-100"><i class="fas fa-book mr-1"></i> Library</button>
+<button onclick="useSuggestion('Tell me about financial aid options')" class="suggestion-chip bg-green-50 text-green-700 text-xs px-4 py-2 rounded-full border border-green-200 hover:bg-green-100"><i class="fas fa-dollar-sign mr-1"></i> Financial Aid</button>
+<button onclick="useSuggestion('What tutoring services are available?')" class="suggestion-chip bg-amber-50 text-amber-700 text-xs px-4 py-2 rounded-full border border-amber-200 hover:bg-amber-100"><i class="fas fa-chalkboard-teacher mr-1"></i> Tutoring</button>
+<button onclick="useSuggestion('What is the academic calendar?')" class="suggestion-chip bg-pink-50 text-pink-700 text-xs px-4 py-2 rounded-full border border-pink-200 hover:bg-pink-100"><i class="fas fa-calendar mr-1"></i> Calendar</button>
+{% endblock %}
