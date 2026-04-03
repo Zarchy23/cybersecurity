@@ -27,6 +27,9 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-y5myc6#sr!7_fmp8e7-
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0,192.168.1.105').split(',')
+if not DEBUG:
+    ALLOWED_HOSTS.append('.onrender.com')
+    ALLOWED_HOSTS.append('*')
 
 # Application definition
 INSTALLED_APPS = [
